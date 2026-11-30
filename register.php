@@ -2,6 +2,7 @@
 require_once'inc.func.php';
 $cm->get_header("");
 $row=NULL;
+$id="";
 $actions[]="";
 $query="";
 $email="";
@@ -90,14 +91,7 @@ else if(!empty($_GET['userid']))
 ?>
 <body onLoad="loadpage()">
 <div class="content-wrapper" id="loadpage">
-  <section class="content-header" style="border-bottom: 1px solid;padding-bottom: 14px;">
-    <h1> Dashboard <small>Control panel</small> </h1>
-    <ol class="breadcrumb">
-      <li><a href="#"><i class="fa fa-dashboard"></i>Home</a></li>
-      <li class="active">Dashboard</li>
-    </ol>
-  </section>
-  <h2 style="text-align:center;display:block;margin:0px;padding:10px 0px;font-style:italic;background:#cdcccc;"><span class="main-heading">Add New User</span></h2>
+  <?php $cm->page_header(); ?>
   <div class="panel panel-default">
     <div class="panel-body">
       <form action="<?php $_SERVER["PHP_SELF"] ?>" method="post">
@@ -106,7 +100,7 @@ else if(!empty($_GET['userid']))
           <div class="col-lg-3 col-sm-6">
             <div class="form-group">
               <label>Full Name</label>
-              <input type="text" id="name" name="name" required value="<?php echo $row['name'] ?>" 
+              <input type="text" id="name" name="name" required value="<?php echo isset($row['name']) ? htmlspecialchars($row['name']) : '' ?>" 
                          class="form-control input-sm">
             </div>
             <!-- form--group--> 
@@ -126,7 +120,7 @@ else if(!empty($_GET['userid']))
           <div class="col-lg-3 col-sm-6">
             <div class="form-group">
               <label>Email:</label>
-              <input type="text" name="email" required value="<?php echo $row['email'] ?>" class="form-control input-sm">
+              <input type="text" name="email" required value="<?php echo isset($row['email']) ? htmlspecialchars($row['email']) : '' ?>" class="form-control input-sm">
             </div>
             <!-- form--group--> 
           </div>
@@ -134,7 +128,7 @@ else if(!empty($_GET['userid']))
           <div class="col-lg-3 col-sm-6">
             <div class="form-group">
               <label>Mobile : </label>
-              <input type="text" name="mobile"  required value="<?php echo $row['phone'] ?>" class="form-control input-sm">
+              <input type="text" name="mobile"  required value="<?php echo isset($row['phone']) ? htmlspecialchars($row['phone']) : '' ?>" class="form-control input-sm">
             </div>
             <!-- form--group--> 
           </div>
@@ -164,7 +158,7 @@ else if(!empty($_GET['userid']))
         <!-- col-lg-12-->
         <div class="clearfix"></div>
         <div class="col-lg-2 col-xs-12 col-sm-6 pull-right">
-                    <?php if($row['id']=="") { ?>
+                    <?php if(empty($row["id"])) { ?>
                     <button class="btn btn-primary col-xs-12 col-sm-12" >Register</button>
                     <?php } else {?>
                     <button class="btn btn-primary col-xs-12 col-sm-12" >Update</button>

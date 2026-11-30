@@ -26,7 +26,7 @@ while($row=$result->fetch_assoc())
 					<a class="btn btn-app" href="javascript:void(0)" onClick="purchase_invoice_view('.$row['p_id'].')">
 					<i class="fa fa-eye"></i></a>
 					<a  class="btn btn-app" href="edit_pi?id='.$row['p_id'].'"><i class="fa fa-edit"></i></a>
-					<a  class="btn btn-app" href="javascript::void(0)" onclick="del_rec(\''.$row['p_id'].'\', \'purInv\'
+					<a  class="btn btn-app" href="javascript:void(0)" onclick="del_rec(\''.$row['p_id'].'\', \'purInv\'
 					,\'\')"><i class="fa fa-remove"></i></a>
 				</td>
 			</tr>

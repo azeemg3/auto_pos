@@ -1,6 +1,8 @@
 <?php 
 require_once'../inc.func.php';
 session_start();
+$db=$cm->db();
+$db->set_charset("utf8");
 $data[]=""; $id=""; $query="";
 if(isset($_GET['page'])){
 	$page=$_GET['page'];
@@ -39,14 +41,14 @@ else
 {
 	$sWhere="1";
 }
-$result=$cm->selectMultiData("*","opening_stock a join products b on a.product_id=b.product_id", "{$sWhere} ORDER BY a.stock_id DESC limit $start, $per_page");
+$result=$cm->selectMultiData("a.*, b.product_name","opening_stock a join products b on a.product_id=b.product_id", "{$sWhere} ORDER BY a.stock_id DESC limit $start, $per_page");
 $total_rec=$cm->count_val("opening_stock a join products b on a.product_id=b.product_id","a.product_id","{$sWhere}");
 while($row=$result->fetch_assoc())
 {
 	$rid=$row['stock_id'];
 	$fd.='<tr>
 			<td>'.$count++.'</td>
-			<td>'.$cm->u_value("products", "product_name", "product_id=".$row['product_id']."").'</td>
+			<td>'.$row['product_name'].'</td>
 			<td>'.$row['rate'].'</td>
 			<td>'.$row['qty'].'</td>
 			<td><a class="btn btn-default btn-sm" onclick="edit_opeining_stock('.$row['stock_id'].')">

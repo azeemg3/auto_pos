@@ -2,6 +2,51 @@ var call_page="";
 var path="";
 var comm_path="";
 var page="";
+/**
+ * Toast notification (styles in bootstrap/css/theme.css → .ntf).
+ *   notify('Account saved', 'success')            type: success | error | warning | info
+ *   notify('Saved', 'success', 'Azeem Vendor was added to vendors.')   (title + message)
+ */
+function notify(title, type, message, ms)
+{
+	type = type || 'info';
+	var icons = { success: 'fa-check', error: 'fa-times', warning: 'fa-exclamation', info: 'fa-info' };
+	var wrap = document.querySelector('.ntf-wrap');
+	if (!wrap) {
+		wrap = document.createElement('div');
+		wrap.className = 'ntf-wrap';
+		wrap.setAttribute('aria-live', 'polite');
+		document.body.appendChild(wrap);
+	}
+	var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+	ms = ms || (type === 'error' ? 7000 : 4000);
+	var el = document.createElement('div');
+	el.className = 'ntf ' + type;
+	el.setAttribute('role', type === 'error' ? 'alert' : 'status');
+	el.innerHTML = '<div class="ntf-ic"><i class="fa ' + (icons[type] || icons.info) + '"></i></div>' +
+		'<div class="ntf-body"><div class="ntf-title">' + esc(title) + '</div>' + (message ? '<div class="ntf-msg">' + esc(message) + '</div>' : '') + '</div>' +
+		'<button type="button" class="ntf-x" aria-label="Close">&times;</button><div class="ntf-bar"></div>';
+	wrap.appendChild(el);
+	while (wrap.children.length > 4) wrap.removeChild(wrap.firstChild);
+
+	var bar = el.querySelector('.ntf-bar'), left = ms, started, timer;
+	var close = function () { clearTimeout(timer); el.classList.remove('in'); setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 260); };
+	var run = function () {
+		started = Date.now(); timer = setTimeout(close, left);
+		bar.style.transition = 'transform ' + left + 'ms linear'; bar.style.transform = 'scaleX(0)';
+	};
+	var pause = function () {
+		clearTimeout(timer); left -= Date.now() - started;
+		var w = bar.getBoundingClientRect().width / el.getBoundingClientRect().width;
+		bar.style.transition = 'none'; bar.style.transform = 'scaleX(' + w + ')';
+	};
+	el.querySelector('.ntf-x').onclick = close;
+	el.onmouseenter = pause;   // hover keeps it open
+	el.onmouseleave = run;
+	requestAnimationFrame(function () { el.classList.add('in'); requestAnimationFrame(run); });
+	return el;
+}
+
 function call_ajax(url, form, callDiv)
 {
 	path=url;
@@ -530,25 +575,48 @@ function edit_products(id)
 //add new accounts
 function add_new_acc(formData)
 {
+	var $form = $("#" + formData), $name = $form.find("[name='trans_acc_name']");
+	var name = $.trim($name.val()), type = $form.find("[name='trans_acc_type']").val();
+	var kind = type === 'Client' || type === 'Vendor' ? type : 'Account';
+	if (!type) { notify('Select an A/C type', 'warning', 'Choose what kind of account this is (Client, Vendor, Bank…).'); $form.find("[name='trans_acc_type']").focus(); return; }
+	if (!name) { notify('Name is required', 'warning', 'Enter a name for the ' + kind.toLowerCase() + '.'); $name.focus(); return; }
+	var $btn = $form.find("button[onclick*='add_new_acc']"), btnHtml = $btn.html();
+	if ($btn.prop('disabled')) return;  // ignore double clicks while saving
+	$btn.prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> Saving…');
 	$.ajax({
 		url:"../ajax_call/trans_acc_action",
 		type:"POST",
 		data:$("#"+formData).serialize(),
 		success: function(data)
 		{
-			rec=data.split('~');
-			if(rec[0]==1)
+			var i = data.indexOf('~'), code = $.trim(i < 0 ? data : data.slice(0, i));
+			if(code === '1')
 			{
-				alert('Operation Successfully!');
-				$(".get_trans_acc").html(rec[1]);
+				var isEdit = +$form.find("input[name='trans_acc_id']").val() > 0;
+				$(".get_trans_acc").html(data.slice(i + 1));
 				document.getElementById(formData).reset();
+				$form.find("input[name='trans_acc_id']").val(0);
 				$("#transacc").modal('hide');
+				notify(kind + (isEdit ? ' updated' : ' saved'), 'success', '"' + name + '" ' + (isEdit ? 'has been updated.' : 'has been added.'));
 			}
-			if(rec[0]==1062)
+			else if(code === '1062')
 			{
-				alert('Something Wrong With Your Query!');
-				$("#succ").hide();
+				notify('Name already exists', 'warning', '"' + name + '" is already in your accounts. Use a different name, or edit the existing one from the list.');
+				$name.focus().select();
 			}
+			else
+			{
+				notify('Could not save', 'error', code && code.length < 300 ? code : 'Something went wrong. Please try again.');
+			}
+		},
+		error: function(xhr)
+		{
+			var m = (xhr.responseText || '').split('~')[0];
+			notify('Could not save', 'error', m && m.length < 300 ? m : 'Server error ' + xhr.status + '. Please try again.');
+		},
+		complete: function()
+		{
+			$btn.prop('disabled', false).html(btnHtml);
 		}
 	});
 }
@@ -895,16 +963,73 @@ $(".trans_from").on("change", function()
 //delere record
 function del_rec(recId, type, path)
 {
-	x=confirm("Are You Sure?");
-	if(!x){return false;}
-	$.ajax({
-		url:""+path+"del_rec?id="+recId+"&type="+type,
-		success: function(data)
-		{
-			document.getElementById(recId).style.display='none';
-			alert("Deleted Successfully");
+	var what = {
+		saleInv: ['Delete sale invoice #' + recId + '?', 'The invoice is removed, its items go back into stock and its ledger entry is cancelled. This cannot be undone.', 'Delete invoice'],
+		purInv:  ['Delete purchase invoice #' + recId + '?', 'The invoice is removed, its items come out of stock and its ledger entry is cancelled. This cannot be undone.', 'Delete invoice'],
+		trans:   ['Cancel this transaction?', 'It will no longer count in ledgers or reports.', 'Cancel transaction'],
+		area:    ['Delete this area?', 'This cannot be undone.', 'Delete area'],
+		city:    ['Delete this city?', 'This cannot be undone.', 'Delete city'],
+		users:   ['Delete this user?', 'They will no longer be able to log in. This cannot be undone.', 'Delete user']
+	}[type] || ['Delete this record?', 'This cannot be undone.', 'Delete'];
+	var row = document.getElementById(recId);
+
+	confirmBox({ title: what[0], message: what[1], ok: what[2], danger: true }, function () {
+		$.ajax({
+			url: (path || '') + 'del_rec',
+			data: { id: recId, type: type },
+			dataType: 'json',
+			success: function (r)
+			{
+				if (r && r.ok) {
+					if (row) $(row).fadeOut(250, function () { $(this).remove(); });
+					notify('Deleted', 'success', r.msg);
+				} else {
+					notify('Could not delete', 'error', (r && r.msg) || 'Please try again.');
+				}
+			},
+			error: function (xhr)
+			{
+				var r = xhr.responseJSON;
+				notify('Could not delete', r && !r.ok ? 'warning' : 'error', (r && r.msg) || 'Server error ' + xhr.status + '. Please try again.');
+			}
+		});
+	});
+	return false;
+}
+
+/**
+ * Styled confirmation dialog (replaces window.confirm). Styles: .cfm in theme.css
+ *   confirmBox({title, message, ok: 'Delete', cancel: 'Cancel', danger: true}, onYes)
+ */
+function confirmBox(o, onYes)
+{
+	var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+	var last = document.activeElement;
+	var $m = $('<div class="cfm" role="dialog" aria-modal="true" aria-labelledby="cfmT">' +
+		'<div class="cfm-box">' +
+			'<div class="cfm-ic' + (o.danger ? ' danger' : '') + '"><i class="fa ' + (o.danger ? 'fa-trash-o' : 'fa-question') + '"></i></div>' +
+			'<h3 id="cfmT">' + esc(o.title || 'Are you sure?') + '</h3>' +
+			(o.message ? '<p>' + esc(o.message) + '</p>' : '') +
+			'<div class="cfm-act"><button type="button" class="cfm-btn" data-no>' + esc(o.cancel || 'Cancel') + '</button>' +
+			'<button type="button" class="cfm-btn ' + (o.danger ? 'danger' : 'pri') + '" data-yes>' + esc(o.ok || 'OK') + '</button></div>' +
+		'</div></div>').appendTo('body');
+	var close = function (yes) {
+		$(document).off('keydown.cfm');
+		$m.removeClass('in');
+		setTimeout(function () { $m.remove(); if (last && last.focus) last.focus(); }, 180);
+		if (yes && onYes) onYes();
+	};
+	$m.on('click', function (e) { if (e.target === this) close(false); });
+	$m.find('[data-no]').on('click', function () { close(false); });
+	$m.find('[data-yes]').on('click', function () { close(true); });
+	$(document).on('keydown.cfm', function (e) {
+		if (e.key === 'Escape') close(false);
+		if (e.key === 'Tab') { // keep focus inside the dialog
+			var b = $m.find('button'), i = b.index(document.activeElement);
+			e.preventDefault(); b.eq((i + (e.shiftKey ? -1 : 1) + b.length) % b.length).focus();
 		}
-	});	
+	});
+	requestAnimationFrame(function () { $m.addClass('in'); $m.find('[data-no]').focus(); });
 }
 // edit transaction
 function edit_transaction(trans_code)

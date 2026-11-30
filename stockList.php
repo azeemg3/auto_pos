@@ -27,18 +27,8 @@ $avg_price=$cm->u_value("stock_details","avg(rate)","pi_id!=''");
 $total=$rem_qty*$avg_price;
 ?>
 <div class="content-wrapper" id="loadpage">
-<section class="content-header" style="border-bottom:1px solid;padding-bottom: 14px;">
-          <h1>
-            Dashboard
-            <small>Control panel</small>
-          </h1>
-          <ol class="breadcrumb">
-            <li><a href="#"><i class="fa fa-dashboard"></i>Home</a></li>
-            <li class="active">Dashboard</li>
-          </ol>
-        </section>
-    <section class="content">
-  <h2 style="text-align:center;display:block;margin:0px;padding:10px 0px;font-style:italic;background:#cdcccc;"><span class="main-heading">Stock Lists</span></h2>
+<section class="content">
+    <?php $cm->page_header(); ?>
 <div class="panel panel-default">
   <div class="panel-body">
    <div class="clearfix"></div>

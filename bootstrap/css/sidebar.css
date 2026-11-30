@@ -1,0 +1,85 @@
+/* ==========================================================
+   Professional sidebar (overrides AdminLTE skin-blue)
+   ========================================================== */
+.skin-blue .main-sidebar.sb,
+.skin-blue .left-side { background: #0f172a; }
+.skin-blue .main-header .logo,
+.skin-blue .main-header .logo:hover { background: #0b1222; color: #fff; border-right: 1px solid #1e293b; }
+
+.sb { font-family: inherit; box-shadow: 1px 0 0 #1e293b; }
+.sb .sidebar { padding-bottom: 20px; }
+
+/* user card */
+.sb .sb-user { display: flex; align-items: center; gap: 11px; margin: 14px 12px 10px; padding: 10px; border-radius: 10px;
+               background: #1e293b; border: 1px solid #273449; white-space: nowrap; overflow: hidden; }
+.sb .sb-avatar { position: relative; flex: none; width: 36px; height: 36px; border-radius: 9px; display: grid; place-items: center;
+                 background: linear-gradient(135deg, #3b82f6, #6366f1); color: #fff; font-weight: 700; font-size: 13px; letter-spacing: .03em; }
+.sb .sb-dot { position: absolute; right: -2px; bottom: -2px; width: 10px; height: 10px; border-radius: 50%; background: #22c55e; border: 2px solid #1e293b; }
+.sb .sb-uname { color: #f1f5f9; font-weight: 600; font-size: 13px; overflow: hidden; text-overflow: ellipsis; }
+.sb .sb-urole { color: #64748b; font-size: 11px; }
+
+/* search */
+.sb .sb-search { position: relative; margin: 0 12px 6px; }
+.sb .sb-search i { position: absolute; left: 11px; top: 10px; color: #64748b; font-size: 12px; }
+.sb .sb-search input { width: 100%; height: 34px; border-radius: 8px; border: 1px solid #273449; background: #0b1222; color: #e2e8f0;
+                       padding: 0 10px 0 30px; font-size: 12.5px; outline: none; transition: .15s; }
+.sb .sb-search input::placeholder { color: #64748b; }
+.sb .sb-search input:focus { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,.2); }
+
+/* section headers */
+.skin-blue .sb .sidebar-menu > li.header { background: transparent; color: #475569; font-size: 10.5px; font-weight: 700;
+                                            letter-spacing: .09em; text-transform: uppercase; padding: 16px 20px 6px; }
+
+/* top-level items */
+.sb .sidebar-menu > li { margin: 1px 8px; }
+.skin-blue .sb .sidebar-menu > li > a { color: #cbd5e1; border-left: 0; border-radius: 8px; padding: 8px 8px 8px 10px; font-size: 13px; font-weight: 500;
+                                        display: flex; align-items: center; transition: background .15s, color .15s; }
+.sb .sidebar-menu > li > a > .fa:first-child { width: 28px; height: 28px; margin-right: 9px; border-radius: 7px; display: grid; place-items: center;
+                                               background: #1e293b; color: var(--sb-accent, #60a5fa); font-size: 14px; flex: none; transition: .15s; }
+.sb .sidebar-menu > li > a > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sb .sidebar-menu > li > a > .pull-right { position: static; margin: 0 2px 0 auto; color: #64748b; transition: transform .2s; }
+.skin-blue .sb .sidebar-menu > li:hover > a { background: #1e293b; color: #fff; }
+.skin-blue .sb .sidebar-menu > li.active > a,
+.skin-blue .sb .sidebar-menu > li.menu-open > a { background: #1e293b; color: #fff; }
+.sb .sidebar-menu > li.active > a > .fa:first-child { background: var(--sb-accent, #3b82f6); color: #0f172a; }
+.sb .sidebar-menu > li.sb-link.active > a { background: #2563eb; }
+.sb .sidebar-menu > li.sb-link.active > a > .fa:first-child { background: rgba(255,255,255,.18); color: #fff; }
+
+/* sub-menus */
+.skin-blue .sb .sidebar-menu > li > .treeview-menu { background: transparent; margin: 2px 0 6px 25px; padding: 2px 0 2px 12px; border-left: 1px solid #273449; }
+.skin-blue .sb .treeview-menu > li > a { color: #94a3b8; font-size: 13px; padding: 7px 10px; border-radius: 7px; margin: 1px 0; transition: .15s; }
+.sb .treeview-menu > li > a > .fa { width: 18px; font-size: 12px; opacity: .7; }
+.skin-blue .sb .treeview-menu > li > a:hover { color: #fff; background: rgba(148,163,184,.08); }
+.skin-blue .sb .treeview-menu > li.active > a { color: #fff; background: rgba(59,130,246,.16); font-weight: 600; position: relative; }
+.sb .treeview-menu > li.active > a:before { content: ''; position: absolute; left: -13px; top: 8px; bottom: 8px; width: 2px; border-radius: 2px; background: var(--sb-accent, #3b82f6); }
+.sb .treeview-menu > li.active > a > .fa { opacity: 1; color: var(--sb-accent, #60a5fa); }
+
+.sb .sb-none { color: #64748b; font-size: 12px; padding: 14px 12px; }
+
+/* footer */
+.sb .sb-foot { margin: 14px 10px 0; padding: 10px 0 0; border-top: 1px solid #1e293b; }
+.sb .sb-foot a { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 8px; color: #94a3b8; font-size: 13px; }
+.sb .sb-foot a:hover { background: #1e293b; color: #f87171; }
+
+/* scrollbar */
+.sb .sidebar::-webkit-scrollbar { width: 6px; }
+.sb .sidebar::-webkit-scrollbar-thumb { background: #273449; border-radius: 3px; }
+
+/* ---------- collapsed (sidebar-mini) ---------- */
+@media (min-width: 768px) {
+  .sidebar-mini.sidebar-collapse .sb .sb-user { justify-content: center; margin: 12px 7px; padding: 6px 0; background: transparent; border: 0; }
+  .sidebar-mini.sidebar-collapse .sb .sb-uinfo,
+  .sidebar-mini.sidebar-collapse .sb .sb-search,
+  .sidebar-mini.sidebar-collapse .sb .sb-foot span { display: none; }
+  .sidebar-mini.sidebar-collapse .sb .sidebar-menu > li { margin: 2px 6px; }
+  .sidebar-mini.sidebar-collapse .sb .sidebar-menu > li > a { padding: 6px 4px; justify-content: center; }
+  .sidebar-mini.sidebar-collapse .sb .sidebar-menu > li > a > .fa:first-child { margin-right: 0; }
+  .sidebar-mini.sidebar-collapse .sb .sidebar-menu > li:hover > a > span:not(.pull-right) { left: 44px; top: 0; padding: 10px 16px; background: #1e293b;
+       color: #fff; border-radius: 0 8px 0 0; width: 200px; }
+  .sidebar-mini.sidebar-collapse .sb .sidebar-menu > li.sb-link:hover > a > span { border-radius: 0 8px 8px 0; }
+  .sidebar-mini.sidebar-collapse .sb .sidebar-menu > li:hover > .treeview-menu { left: 44px; top: 40px; width: 200px; margin: 0; padding: 6px;
+       background: #1e293b; border: 0; border-radius: 0 0 8px 0; box-shadow: 6px 8px 20px rgba(0,0,0,.35); }
+  .sidebar-mini.sidebar-collapse .sb .treeview-menu > li.active > a:before { display: none; }
+  .sidebar-mini.sidebar-collapse .sb .sb-foot { padding: 10px 6px; }
+  .sidebar-mini.sidebar-collapse .sb .sb-foot a { justify-content: center; padding: 8px 0; }
+}

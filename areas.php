@@ -8,18 +8,7 @@ $cm->get_header("")
 <body onLoad="call_ajax('ajax_call/get_areas', '', 'get_areas')">
     <div class="content-wrapper" id="loadpage">
 
-        <section class="content-header" style="border-bottom: 1px solid;padding-bottom: 14px;">
-            <h1>
-                Dashboard
-                <small>Control panel</small>
-            </h1>
-            <ol class="breadcrumb">
-                <li><a href="#"><i class="fa fa-dashboard"></i>Home</a></li>
-                <li class="active">Dashboard</li>
-            </ol>
-        </section>
-
- <!-- Modal -->
+        <!-- Modal -->
 <div class="modal fade" id="area_modal" role="dialog">
     <div class="modal-dialog">
       <!-- Modal content-->
@@ -61,7 +50,7 @@ $cm->get_header("")
     </div>
 </div>
 
-        <h2 style="text-align:center;display:block;margin:0px;padding:10px 0px;font-style:italic;background:#cdcccc;"><span class="main-heading">Areas List</span></h2>
+        <?php $cm->page_header(); ?>
         <div class="panel panel-default">
             <div class="panel-body">
             	<button class="btn btn-sm btn-success pull-right" onClick="areas()">Add New Area</button>

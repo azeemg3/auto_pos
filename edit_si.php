@@ -51,20 +51,8 @@ document.title='Sale Invoice';
     </div>
     <!--============================Error modal===========================-->
 <div class="content-wrapper" id="loadpage">
-<section class="content-header" style="border-bottom:1px solid;padding-bottom: 14px;">
-          <h1>
-            Dashboard
-            <small>Control Panel</small>
-          </h1>
-          <ol class="breadcrumb">
-            <li><a href="#"><i class="fa fa-dashboard"></i>Home</a></li>
-            <li class="active">Dashboard</li>
-          </ol>
-        </section>
-    <section class="content">
-	<h2 style="text-align:center;display:block;margin:0px;padding:10px 0px;font-style:italic;background:#cdcccc;"><span class="main-heading">
-  Sale Invoice
-  </span></h2>
+<section class="content">
+    <?php $cm->page_header(); ?>
 <div class="panel panel-default">
   <div class="panel-body">
   <form id="form">

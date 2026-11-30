@@ -1,6 +1,15 @@
-<?php 
+<?php
 require_once'../inc.func.php';
 $cm->get_header("../");
+// clients.php / vendors.php set $ACC_TYPE to lock this page to one account type.
+$ACC_TYPE = isset($ACC_TYPE) && in_array($ACC_TYPE, ['Client', 'Vendor'], true) ? $ACC_TYPE : '';
+$accLabel = $ACC_TYPE ?: 'A/C';
+$defDrCr  = $ACC_TYPE === 'Vendor' ? 'cr' : 'dr'; // client owes us (DR), we owe vendor (CR)
+$typeField = $ACC_TYPE
+  ? '<input class="form-control input-sm" value="' . $ACC_TYPE . '" readonly>'
+    . '<input type="hidden" name="trans_acc_type" value="' . $ACC_TYPE . '">'
+  : '<select class="form-control input-sm" name="trans_acc_type"><option value="">Select A/C Type</option>' . $cm->trans_acc_type() . '</select>';
+$listTypeField = '<input type="hidden" name="list_type" value="' . $ACC_TYPE . '">';
 ?>
 <style type="text/css">
   
@@ -17,7 +26,7 @@ $cm->get_header("../");
 <script>
 document.title='Transaction A/C';
 </script>
-<body onLoad="call_ajax('../ajax_call/trans_acc_action','', 'get_trans_acc')">
+<body onLoad="call_ajax('../ajax_call/trans_acc_action','searchForm', 'get_trans_acc')">
 <!-- ==================Modal for Edit trans account====================-->
 <div class="modal fade" id="transacc" role="dialog">
     <div class="modal-dialog">
@@ -26,24 +35,22 @@ document.title='Transaction A/C';
       <div class="modal-content">
         <div class="modal-header">
           <button type="button" class="close" data-dismiss="modal" onClick="reset_form('editForm')">&times;</button>
-          <h4 class="modal-title">Update Account</h4>
+          <h4 class="modal-title">Update <?= $ACC_TYPE ?: 'Account' ?></h4>
         </div>
         <form id="editForm">
           <input type="hidden" name="trans_acc_id" value="0">
+          <?= $listTypeField ?>
         <div class="modal-body">
           <div class="col-md-6">
             <div class="form-group">
               <label>A/C Type</label>
-              <select class="form-control input-sm" name="trans_acc_type">
-              <option value="">Select A/C Type</option>
-              <?php echo $cm->trans_acc_type(); ?>
-            </select>
+              <?= $typeField ?>
             </div>
           </div>
           <!--col-md-5-->
           <div class="col-md-6">
             <div class="form-group">
-              <label>A/C Name</label>
+              <label><?= $accLabel ?> Name</label>
               <input type="text" class="form-control input-sm" name="trans_acc_name">
             </div>
           </div>
@@ -105,36 +112,24 @@ document.title='Transaction A/C';
   </div>
 <!-- ==================Modal for Edit trans account====================-->
 <div class="content-wrapper" id="loadpage">
-<section class="content-header" style="border-bottom:1px solid;padding-bottom: 14px;">
-          <h1>
-            Dashboard
-            <small>Control panel</small>
-          </h1>
-          <ol class="breadcrumb">
-            <li><a href="#"><i class="fa fa-dashboard"></i>Home</a></li>
-            <li class="active">Dashboard</li>
-          </ol>
-        </section>
-    <section class="content">
-	<h2 style="text-align:center;display:block;margin:0px;padding:10px 0px;font-style:italic;background:#cdcccc;"><span class="main-heading">Transaction A/C</span></h2>
+<section class="content">
+    <?php $cm->page_header(); ?>
 <div class="panel panel-default">
   <div class="panel-body">
   <form id="form">
    <input type="hidden" name="trans_acc_id" value="0">
+   <?= $listTypeField ?>
   <div class="col-md-2">
             <div class="form-group">
             <label>A/c Type</label>
-            <select class="form-control input-sm" name="trans_acc_type">
-              <option value="">Select A/C Type</option>
-              <?php echo $cm->trans_acc_type(); ?>
-            </select>
+            <?= $typeField ?>
             </div>
         </div>
         <!-- col-lg-2-->
         <div class="col-md-2">
             <div class="form-group">
-            <label>A/C Name</label>
-            <input type="text" name="trans_acc_name" class="form-control input-sm" placeholder="Account Name"
+            <label><?= $accLabel ?> Name</label>
+            <input type="text" name="trans_acc_name" class="form-control input-sm" placeholder="<?= $ACC_TYPE ? $ACC_TYPE . ' name' : 'Account Name' ?>"
             value="">
             </div>
         </div>
@@ -143,7 +138,7 @@ document.title='Transaction A/C';
             <div class="form-group">
             <label>Balance Type</label>
              <select class="form-control input-sm" name="dr_cr">
-             	<?php echo $cm->dr_cr() ?>
+             	<?php echo $cm->dr_cr($defDrCr) ?>
              </select>
             </div>
         </div>
@@ -190,6 +185,10 @@ document.title='Transaction A/C';
   <div class="clearfix"></div>
   <hr><hr>
   <form id="searchForm">
+        <?= $listTypeField ?>
+        <?php if ($ACC_TYPE): ?>
+         <input type="hidden" name="ser_trans_acc_type" value="<?= $ACC_TYPE ?>">
+        <?php else: ?>
          <div class="col-md-2">
             <div class="form-group">
              <select class="form-control input-sm" name="ser_trans_acc_type">
@@ -198,10 +197,11 @@ document.title='Transaction A/C';
              </select>
             </div>
         </div>
+        <?php endif; ?>
         <!-- col-lg-2-->
         <div class="col-md-2">
             <div class="form-group">
-             <input type="text" class="form-control input-sm" name="trans_acc_name" placeholder="Search A/C Name">
+             <input type="text" class="form-control input-sm" name="trans_acc_name" placeholder="Search <?= $accLabel ?> Name">
             </div>
         </div>
         <!-- col-lg-2-->

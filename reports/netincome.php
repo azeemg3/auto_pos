@@ -21,19 +21,9 @@ document.title='Transaction A/C';
 <body>
 <div class="content-wrapper">
 <?php echo $cm->loader(); ?>
-<section class="content-header" style="border-bottom:1px solid;padding-bottom: 14px;">
-          <h1>
-            Dashboard
-            <small>Control panel</small>
-          </h1>
-          <ol class="breadcrumb">
-            <li><a href="#"><i class="fa fa-dashboard"></i>Home</a></li>
-            <li class="active">Dashboard</li>
-          </ol>
-        </section>
-    <section class="content">
+<section class="content">
     <div class="col-md-6 col-md-offset-3">
-	<h2 style="text-align:center;display:block;margin:0px;padding:10px 0px;font-style:italic;background:#cdcccc;"><span class="main-heading">Net Income & Expense</span></h2>
+	<?php $cm->page_header(); ?>
 <div class="panel panel-default">
   <div class="panel-body">
   <form id="form">

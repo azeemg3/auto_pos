@@ -6,13 +6,15 @@ class crm {
         $servername = 'localhost';
         $username = "root";
         $password = "";
-        $db = "auto_new";
+        $db = "auto_pos";
         // Create connection
         $conn = new mysqli($servername, $username, $password, $db);
         // Check connection
         if ($conn->connect_error) {
             die("Connection failed: " . $conn->connect_error);
         }
+        // Set charset to UTF-8 for proper Urdu/Arabic text support
+        $conn->set_charset("utf8");
         return $conn;
         //$conn->close();
     }
@@ -35,7 +37,8 @@ class crm {
 			}
 	}
     function add_css($root="", $fileName="", $media="") {
-        echo $this->css_files = '<link href="' . $root . $fileName . '" rel="stylesheet" media="' . $media . '" />';
+        $ver = @filemtime(__DIR__ . '/' . $fileName); // bust browser cache when the file changes
+        echo $this->css_files = '<link href="' . $root . $fileName . ($ver ? '?v=' . $ver : '') . '" rel="stylesheet" media="' . $media . '" />';
         echo "\n";
     }
 
@@ -55,6 +58,8 @@ class crm {
     		$this->add_css($root, "plugins/timepicker/bootstrap-timepicker.min.css", "all");
     		$this->add_css($root, "bootstrap/css/myStyle.css", "all");
         $this->add_css($root, "bootstrap/css/media-query.css", "all");
+        $this->add_css($root, "bootstrap/css/theme.css", "all");
+        $this->add_css($root, "bootstrap/css/sidebar.css", "all");
     }
 
     function add_js($root="", $fileName="") {
@@ -82,7 +87,7 @@ class crm {
     <script src="' . $root . 'dist/js/app.min.js"></script>
     <script src="' . $root . 'dist/js/pages/dashboard.js"></script>
     <script src="' . $root . 'dist/js/demo.js"></script>
-	<script src="' . $root . 'js/inc.func.js"></script>
+	<script src="' . $root . 'js/inc.func.js?v=' . @filemtime(__DIR__ . '/js/inc.func.js') . '"></script>
 	<script src="'.$root.'plugins/timepicker/bootstrap-timepicker.min.js"></script>
 	<script src="'.$root.'plugins/input-mask/jquery.inputmask.js"></script>
     <script src="'.$root.'plugins/input-mask/jquery.inputmask.date.extensions.js"></script>
@@ -122,176 +127,10 @@ class crm {
 		echo '<div class="get_desk_notification"></div>';
         echo '<footer class="main-footer">
         <div class="pull-right hidden-xs">
-          <b>Beta Version</b>
+          <span class="text-muted">v2.0</span>
         </div>
-        <strong>Copyright &copy; 2017-2018 <a href="#" target="_blank">Deu Tech </a>.</strong>Design & Developed By Leopardsoft Technologies
+        &copy; 2017–'.date("Y").' <a href="#">Deu Tech</a> · Designed &amp; developed by Leopardsoft Technologies
       </footer>
-
-      <!-- Control Sidebar -->
-      <aside class="control-sidebar control-sidebar-dark">
-        <!-- Create the tabs -->
-        <ul class="nav nav-tabs nav-justified control-sidebar-tabs">
-          <li><a href="#control-sidebar-home-tab" data-toggle="tab"><i class="fa fa-home"></i></a></li>
-          <li><a href="#control-sidebar-settings-tab" data-toggle="tab"><i class="fa fa-gears"></i></a></li>
-        </ul>
-        <!-- Tab panes -->
-        <div class="tab-content">
-          <!-- Home tab content -->
-          <div class="tab-pane" id="control-sidebar-home-tab">
-            <h3 class="control-sidebar-heading">Recent Activity</h3>
-            <ul class="control-sidebar-menu">
-              <li>
-                <a href="javascript::;">
-                  <i class="menu-icon fa fa-birthday-cake bg-red"></i>
-                  <div class="menu-info">
-                    <h4 class="control-sidebar-subheading">Langdons Birthday</h4>
-                    <p>Will be 23 on April 24th</p>
-                  </div>
-                </a>
-              </li>
-              <li>
-                <a href="javascript::;">
-                  <i class="menu-icon fa fa-user bg-yellow"></i>
-                  <div class="menu-info">
-                    <h4 class="control-sidebar-subheading">Frodo Updated His Profile</h4>
-                    <p>New phone +1(800)555-1234</p>
-                  </div>
-                </a>
-              </li>
-              <li>
-                <a href="javascript::;">
-                  <i class="menu-icon fa fa-envelope-o bg-light-blue"></i>
-                  <div class="menu-info">
-                    <h4 class="control-sidebar-subheading">Nora Joined Mailing List</h4>
-                    <p>nora@example.com</p>
-                  </div>
-                </a>
-              </li>
-              <li>
-                <a href="javascript::;">
-                  <i class="menu-icon fa fa-file-code-o bg-green"></i>
-                  <div class="menu-info">
-                    <h4 class="control-sidebar-subheading">Cron Job 254 Executed</h4>
-                    <p>Execution time 5 seconds</p>
-                  </div>
-                </a>
-              </li>
-            </ul><!-- /.control-sidebar-menu -->
-
-            <h3 class="control-sidebar-heading">Tasks Progress</h3>
-            <ul class="control-sidebar-menu">
-              <li>
-                <a href="javascript::;">
-                  <h4 class="control-sidebar-subheading">
-                    Custom Template Design
-                    <span class="label label-danger pull-right">70%</span>
-                  </h4>
-                  <div class="progress progress-xxs">
-                    <div class="progress-bar progress-bar-danger" style="width: 70%"></div>
-                  </div>
-                </a>
-              </li>
-              <li>
-                <a href="javascript::;">
-                  <h4 class="control-sidebar-subheading">
-                    Update Resume
-                    <span class="label label-success pull-right">95%</span>
-                  </h4>
-                  <div class="progress progress-xxs">
-                    <div class="progress-bar progress-bar-success" style="width: 95%"></div>
-                  </div>
-                </a>
-              </li>
-              <li>
-                <a href="javascript::;">
-                  <h4 class="control-sidebar-subheading">
-                    Laravel Integration
-                    <span class="label label-warning pull-right">50%</span>
-                  </h4>
-                  <div class="progress progress-xxs">
-                    <div class="progress-bar progress-bar-warning" style="width: 50%"></div>
-                  </div>
-                </a>
-              </li>
-              <li>
-                <a href="javascript::;">
-                  <h4 class="control-sidebar-subheading">
-                    Back End Framework
-                    <span class="label label-primary pull-right">68%</span>
-                  </h4>
-                  <div class="progress progress-xxs">
-                    <div class="progress-bar progress-bar-primary" style="width: 68%"></div>
-                  </div>
-                </a>
-              </li>
-            </ul><!-- /.control-sidebar-menu -->
-
-          </div><!-- /.tab-pane -->
-          <!-- Stats tab content -->
-          <div class="tab-pane" id="control-sidebar-stats-tab">Stats Tab Content</div><!-- /.tab-pane -->
-          <!-- Settings tab content -->
-          <div class="tab-pane" id="control-sidebar-settings-tab">
-            <form method="post">
-              <h3 class="control-sidebar-heading">General Settings</h3>
-              <div class="form-group">
-                <label class="control-sidebar-subheading">
-                  Report panel usage
-                  <input type="checkbox" class="pull-right" checked>
-                </label>
-                <p>
-                  Some information about this general settings option
-                </p>
-              </div><!-- /.form-group -->
-
-              <div class="form-group">
-                <label class="control-sidebar-subheading">
-                  Allow mail redirect
-                  <input type="checkbox" class="pull-right" checked>
-                </label>
-                <p>
-                  Other sets of options are available
-                </p>
-              </div><!-- /.form-group -->
-
-              <div class="form-group">
-                <label class="control-sidebar-subheading">
-                  Expose author name in posts
-                  <input type="checkbox" class="pull-right" checked>
-                </label>
-                <p>
-                  Allow the user to show his name in blog posts
-                </p>
-              </div><!-- /.form-group -->
-
-              <h3 class="control-sidebar-heading">Chat Settings</h3>
-
-              <div class="form-group">
-                <label class="control-sidebar-subheading">
-                  Show me as online
-                  <input type="checkbox" class="pull-right" checked>
-                </label>
-              </div><!-- /.form-group -->
-
-              <div class="form-group">
-                <label class="control-sidebar-subheading">
-                  Turn off notifications
-                  <input type="checkbox" class="pull-right">
-                </label>
-              </div><!-- /.form-group -->
-
-              <div class="form-group">
-                <label class="control-sidebar-subheading">
-                  Delete chat history
-                  <a href="javascript::;" class="text-red pull-right"><i class="fa fa-trash-o"></i></a>
-                </label>
-              </div><!-- /.form-group -->
-            </form>
-          </div><!-- /.tab-pane -->
-        </div>
-      </aside><!-- /.control-sidebar -->
-      <!-- Add the sidebars background. This div must be placed
-           immediately after the control sidebar -->
-      <div class="control-sidebar-bg"></div>
     </div><!-- ./wrapper -->';
     }
 
@@ -306,7 +145,7 @@ class crm {
     				<meta charset="utf-8">
 					<meta http-equiv="X-UA-Compatible" content="IE=edge">
 					<link rel="icon" href="' . $root . 'branch_logo/logo.png" />
-					<title>Customer Relationship Managent System</title>
+					<title>AutoPOS</title>
 					<!-- Tell the browser to be responsive to screen width -->
 					<meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport">
 					<!-- Bootstrap 3.3.5 -->';
@@ -335,9 +174,9 @@ class crm {
         <!-- Logo -->
         <a href="' . $root . 'index" class="logo">
           <!-- mini logo for sidebar mini 50x50 pixels -->
-          <span class="logo-mini"><b>C</b>RM</span>
+          <span class="logo-mini"><b>A</b>P</span>
           <!-- logo for regular state and mobile devices -->
-          <span class="logo-lg" style="font-size:13px !important;"><b><i>Customer Relation Management</i></b></span>
+          <span class="logo-lg"><i class="fa fa-cogs"></i>Auto<b>POS</b></span>
         </a>
         <!-- Header Navbar: style can be found in header.less -->
         <nav class="navbar navbar-static-top" role="navigation">
@@ -374,76 +213,6 @@ class crm {
                     </ul>
                   </li>
                   <li class="footer"><a href="#">View all</a></li>
-                </ul>
-              </li>
-              <!-- Tasks: style can be found in dropdown.less -->
-              <li class="dropdown tasks-menu">
-                <a href="#" class="dropdown-toggle" data-toggle="dropdown">
-                  <i class="fa fa-flag-o"></i>
-                  <span class="label label-danger">0</span>
-                </a>
-                <ul class="dropdown-menu">
-                  <li class="header">You have 0 tasks</li>
-                  <li>
-                    <!-- inner menu: contains the actual data -->
-                    <ul class="menu">
-                      <li><!-- Task item -->
-                        <a href="#">
-                          <h3>
-                            Design some buttons
-                            <small class="pull-right">20%</small>
-                          </h3>
-                          <div class="progress xs">
-                            <div class="progress-bar progress-bar-aqua" style="width: 20%" role="progressbar" aria-valuenow="20" aria-valuemin="0" aria-valuemax="100">
-                              <span class="sr-only">20% Complete</span>
-                            </div>
-                          </div>
-                        </a>
-                      </li><!-- end task item -->
-                      <li><!-- Task item -->
-                        <a href="#">
-                          <h3>
-                            Create a nice theme
-                            <small class="pull-right">40%</small>
-                          </h3>
-                          <div class="progress xs">
-                            <div class="progress-bar progress-bar-green" style="width: 40%" role="progressbar" aria-valuenow="20" aria-valuemin="0" aria-valuemax="100">
-                              <span class="sr-only">40% Complete</span>
-                            </div>
-                          </div>
-                        </a>
-                      </li><!-- end task item -->
-                      <li><!-- Task item -->
-                        <a href="#">
-                          <h3>
-                            Some task I need to do
-                            <small class="pull-right">60%</small>
-                          </h3>
-                          <div class="progress xs">
-                            <div class="progress-bar progress-bar-red" style="width: 60%" role="progressbar" aria-valuenow="20" aria-valuemin="0" aria-valuemax="100">
-                              <span class="sr-only">60% Complete</span>
-                            </div>
-                          </div>
-                        </a>
-                      </li><!-- end task item -->
-                      <li><!-- Task item -->
-                        <a href="#">
-                          <h3>
-                            Make beautiful transitions
-                            <small class="pull-right">80%</small>
-                          </h3>
-                          <div class="progress xs">
-                            <div class="progress-bar progress-bar-yellow" style="width: 80%" role="progressbar" aria-valuenow="20" aria-valuemin="0" aria-valuemax="100">
-                              <span class="sr-only">80% Complete</span>
-                            </div>
-                          </div>
-                        </a>
-                      </li><!-- end task item -->
-                    </ul>
-                  </li>
-                  <li class="footer">
-                    <a href="#">View all tasks</a>
-                  </li>
                 </ul>
               </li>
               <!-- User Account: style can be found in dropdown.less -->
@@ -485,137 +254,214 @@ class crm {
                   </li>
                 </ul>
               </li>
-              <!-- Control Sidebar Toggle Button -->
-              <li>
-                <a href="#" data-toggle="control-sidebar"><i class="fa fa-gears"></i></a>
-              </li>
             </ul>
           </div>
         </nav>
       </header>
-      <!-- Left side column. contains the logo and sidebar -->
-      <aside class="main-sidebar">
-        <!-- sidebar: style can be found in sidebar.less -->
+		';
+        $this->sidebar($root, $fileName);
+    }
+
+    /**
+     * Sidebar menu definition.
+     * Each group: label, icon, items[ [title, url, icon, [extra page names that mark it active]] ].
+     * A group with 'url' instead of 'items' renders as a single link.
+     */
+    function sidebar_menu() {
+        return [
+            'Main' => [
+                ['label' => 'Dashboard', 'icon' => 'fa-tachometer', 'url' => 'index', 'pages' => ['index']],
+            ],
+            'Operations' => [
+                ['label' => 'Sale Management', 'icon' => 'fa-shopping-cart', 'color' => '#22c55e', 'items' => [
+                    ['New Sale Invoice', 'sale_invoice', 'fa-plus-circle'],
+                    ['Sale Invoices', 'invList', 'fa-file-text-o', ['edit_si']],
+                ]],
+                ['label' => 'Purchase Management', 'icon' => 'fa-truck', 'color' => '#f59e0b', 'items' => [
+                    ['New Purchase Invoice', 'purchase', 'fa-plus-circle'],
+                    ['Purchase Invoices', 'purchaseList', 'fa-file-text-o', ['edit_pi']],
+                ]],
+                ['label' => 'Inventory', 'icon' => 'fa-cubes', 'color' => '#38bdf8', 'items' => [
+                    ['Products', 'products', 'fa-cube'],
+                    ['Brands', 'brands', 'fa-tags'],
+                    ['Opening Stock', 'opening_stock', 'fa-archive'],
+                    ['Stock List', 'stockList', 'fa-list-alt'],
+                ]],
+            ],
+            'Finance' => [
+                ['label' => 'Accounts', 'icon' => 'fa-university', 'color' => '#a78bfa', 'items' => [
+                    ['Clients', 'accounts/clients', 'fa-user'],
+                    ['Vendors', 'accounts/vendors', 'fa-truck'],
+                    ['Chart of Accounts', 'accounts/transacc', 'fa-sitemap'],
+                    ['Transactions', 'accounts/transactions', 'fa-exchange', ['transaction_edit']],
+                    ['Ledger', 'accounts/ledger', 'fa-book'],
+                ]],
+                ['label' => 'Reports', 'icon' => 'fa-bar-chart', 'color' => '#f472b6', 'items' => [
+                    ['Sales Report', 'reports/sale_rep', 'fa-line-chart'],
+                    ['Purchase Report', 'reports/purchase_rep', 'fa-area-chart'],
+                    ['Profit & Loss', 'reports/profitLoss', 'fa-balance-scale'],
+                    ['Income & Expense', 'reports/netincome', 'fa-pie-chart'],
+                    ['Top Selling Items', 'reports/topProduct', 'fa-trophy'],
+                    ['Area-wise Products', 'reports/area_pro_rep', 'fa-map-o'],
+                ]],
+            ],
+            'Settings' => [
+                ['label' => 'Locations', 'icon' => 'fa-map-marker', 'color' => '#2dd4bf', 'items' => [
+                    ['Cities', 'cityList', 'fa-building-o'],
+                    ['Areas', 'areas', 'fa-map-pin'],
+                ]],
+                ['label' => 'User Management', 'icon' => 'fa-users', 'color' => '#fb923c', 'items' => [
+                    ['Create User', 'register', 'fa-user-plus'],
+                    ['All Users', 'userlist', 'fa-list'],
+                ]],
+            ],
+        ];
+    }
+
+    function sidebar($root = "", $fileName = "") {
+        $h = function ($s) { return htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8'); };
+        $name = isset($_SESSION['sessionId']) ? $this->u_value("user", "name", "id=" . (int) $_SESSION['sessionId']) : '';
+        $name = $name ?: 'User';
+        $initials = strtoupper(implode('', array_map(function ($w) { return mb_substr($w, 0, 1); }, array_slice(preg_split('/\s+/', trim($name)), 0, 2))));
+
+        $menu = '';
+        foreach ($this->sidebar_menu() as $section => $groups) {
+            $menu .= '<li class="header">' . $h($section) . '</li>';
+            foreach ($groups as $g) {
+                $color = isset($g['color']) ? $g['color'] : '#60a5fa';
+                if (isset($g['url'])) {
+                    $active = in_array($fileName, $g['pages'], true) ? ' active' : '';
+                    $menu .= '<li class="sb-link' . $active . '"><a href="' . $root . $g['url'] . '">'
+                           . '<i class="fa ' . $g['icon'] . '"></i> <span>' . $h($g['label']) . '</span></a></li>';
+                    continue;
+                }
+                $items = ''; $groupActive = false;
+                foreach ($g['items'] as $it) {
+                    $pages = array_merge([basename($it[1])], isset($it[3]) ? $it[3] : []);
+                    $on = in_array($fileName, $pages, true);
+                    $groupActive = $groupActive || $on;
+                    $items .= '<li' . ($on ? ' class="active"' : '') . '><a href="' . $root . $it[1] . '">'
+                            . '<i class="fa ' . $it[2] . '"></i> ' . $h($it[0]) . '</a></li>';
+                }
+                $menu .= '<li class="treeview' . ($groupActive ? ' active' : '') . '" style="--sb-accent:' . $color . '">'
+                       . '<a href="#"><i class="fa ' . $g['icon'] . ' sb-gi"></i> <span>' . $h($g['label']) . '</span>'
+                       . '<i class="fa fa-angle-left pull-right"></i></a>'
+                       . '<ul class="treeview-menu">' . $items . '</ul></li>';
+            }
+        }
+
+        echo '
+      <aside class="main-sidebar sb">
         <section class="sidebar">
-          <!-- Sidebar user panel -->
-          <div class="user-panel">
-            <div class="pull-left image">
-              <img src="'.$root.'images/deutech.png" alt="User Image">
-            </div>
-            <div class="pull-left info">
-              <p></p>
-              <a href="#"><i class="fa fa-circle text-success"></i> Online</a>
+          <div class="sb-user">
+            <div class="sb-avatar">' . $h($initials) . '<span class="sb-dot"></span></div>
+            <div class="sb-uinfo">
+              <div class="sb-uname">' . $h($name) . '</div>
+              <div class="sb-urole">Online</div>
             </div>
           </div>
-          <!-- search form -->
-          <form action="#" method="get" class="sidebar-form">
-            <div class="input-group">
-              <input type="text" name="q" class="form-control" placeholder="Search...">
-              <span class="input-group-btn">
-                <button type="submit" name="search" id="search-btn" class="btn btn-flat"><i class="fa fa-search"></i></button>
-              </span>
-            </div>
-          </form>
-          <!-- /.search form -->
-          <!-- sidebar menu: : style can be found in sidebar.less -->
-          <ul class="sidebar-menu">
-            <li class="header">MAIN NAVIGATION</li>
-            <li class="' . (($fileName == 'index') ? "active" : "") . ' treeview">
-              <a href="' . $root . 'index">
-                <i class="fa fa-dashboard"></i> <span>Dashboard</span>
-              </a>
-            </li>
-            <li class="' . (($fileName == 'purchase') ? "active" : "") . ' ' . (($fileName == 'sale_invoice') ? "active" : "") . '
-             ' . (($fileName == 'opening_stock') ? "active" : "") . ' ' . (($fileName == 'stockList') ? "active" : "") . ' 
-			 '.(($fileName == 'invList') ? "active" : "").' ' . (($fileName == 'purchaseList') ? "active" : "") . '  treeview">
-              <a href="#">
-                <i class="fa fa-fw fa-briefcase"></i> <span>Sale & Purchase</span> <i class="fa fa-angle-left pull-right"></i>
-              </a>
-              <ul class="treeview-menu">
-                <li class="' . (($fileName == 'sale_invoice') ? "active" : "") . '"><a href="' . $root . 'sale_invoice">
-                <i class="fa fa-angle-double-right"></i>Create Sale Invoice</a></li>
-                <li class="' . (($fileName == 'purchase') ? "active" : "") . '"><a href="' . $root . 'purchase">
-                <i class="fa fa-angle-double-right"></i>Create Purchase Invoice</a></li>
-                <li class="' . (($fileName == 'opening_stock') ? "active" : "") . '"><a href="' . $root . 'opening_stock">
-                <i class="fa fa-angle-double-right"></i>Opening Stock</a></li>
-                <li class="' . (($fileName == 'stockList') ? "active" : "") . '"><a href="' . $root . 'stockList">
-                <i class="fa fa-angle-double-right"></i>Stock List</a></li>
-				<li class="' . (($fileName == 'invList') ? "active" : "") . '"><a href="' . $root . 'invList">
-                <i class="fa fa-angle-double-right"></i>Sale Invoices List</a></li>
-				<li class="' . (($fileName == 'purchaseList') ? "active" : "") . '"><a href="' . $root . 'purchaseList">
-                <i class="fa fa-angle-double-right"></i>Purchased List</a></li>
-              </ul>
-            </li>
-			<li class="'.(($fileName=='transactions') ? "active" : "").' '.(($fileName=='ledger') ? "active" : "").' treeview">
-              <a href="#">
-                <i class="fa fa-fw fa-briefcase"></i> <span>Accounts</span> <i class="fa fa-angle-left pull-right"></i>
-              </a>
-              <ul class="treeview-menu">
-                <li class="' . (($fileName == 'transactions') ? "active" : "") . '"><a href="'.$root.'accounts/transactions">
-                <i class="fa fa-angle-double-right"></i>Transactions</a></li>
-				<li class="' . (($fileName == 'ledger') ? "active" : "") . '"><a href="'.$root.'accounts/ledger">
-                <i class="fa fa-angle-double-right"></i>Ledger</a></li>
-              </ul>
-            </li>	
-            <li class="'.(($fileName == 'sale_rep') ? "active" : "").' '.(($fileName == 'purchase_rep') ? "active" : "").' 
-			'.(($fileName == 'profitLoss') ? "active" : "").' '.(($fileName == 'netincome') ? "active" : "").'
-			 '.(($fileName == 'topProduct') ? "active" : "").' '.(($fileName == 'area_pro_rep') ? "active" : "").' treeview">
-              <a href="#">
-                <i class="fa fa-fw fa-bar-chart-o"></i> <span>Reports</span> <i class="fa fa-angle-left pull-right"></i>
-              </a>
-              <ul class="treeview-menu">
-                <li class="' . (($fileName == 'sale_rep') ? "active" : "") . '"><a href="' . $root . 'reports/sale_rep">
-                <i class="fa fa-angle-double-right"></i>Sale Reports</a></li>
-                <li class="' . (($fileName == 'purchase_rep') ? "active" : "") . '"><a href="' . $root . 'reports/purchase_rep">
-                <i class="fa fa-angle-double-right"></i>Purchase Reports</a></li>
-				<li class="' . (($fileName == 'profitLoss') ? "active" : "") . '"><a href="' . $root . 'reports/profitLoss">
-                <i class="fa fa-angle-double-right"></i>Profit & Loss Reports</a></li>
-				<li class="' . (($fileName == 'netincome') ? "active" : "") . '"><a href="' . $root . 'reports/netincome">
-                <i class="fa fa-angle-double-right"></i>Income & Expense</a></li>
-				<li class="' . (($fileName == 'topProduct') ? "active" : "") . '"><a href="' . $root . 'reports/topProduct">
-                <i class="fa fa-angle-double-right"></i>Top Saled Items</a></li>
-				<li class="' . (($fileName == 'area_pro_rep') ? "active" : "") . '"><a href="' . $root . 'reports/area_pro_rep">
-                <i class="fa fa-angle-double-right"></i>Areas Wise Product Reports</a></li>
-              </ul>
-            </li>			    
-                <li class="' . (($fileName == 'transacc') ? "active" : "") . ' ' . (($fileName == 'brands') ? "active" : "") . ' 
-                ' . (($fileName == 'products') ? "active" : "") . ' ' . (($fileName == 'cityList') ? "active" : "") . '
-				' . (($fileName == 'areas') ? "active" : "") . ' treeview">
-              <a href="#">
-                <i class="fa fa-fw fa-briefcase"></i> <span>Administrtor</span> <i class="fa fa-angle-left pull-right"></i>
-              </a>
-              <ul class="treeview-menu">
-                <li class="' . (($fileName == 'transacc') ? "active" : "") . '"><a href="' . $root . 'accounts/transacc">
-				<i class="fa fa-angle-double-right"></i>Set Up A/C</a></li>
-                <li class="' . (($fileName == 'brands') ? "active" : "") . '"><a href="' . $root . 'brands">
-        <i class="fa fa-angle-double-right"></i>Brands</a></li>
-                <li class="' . (($fileName == 'products') ? "active" : "") . '"><a href="' . $root . 'products">
-        <i class="fa fa-angle-double-right"></i>Products</a></li>
-				<li class="'.(($fileName =='cityList')? "active" : "") . '"><a href="'.$root.'cityList">
-				<i class="fa fa-angle-double-right"></i>Cities</a></li>
-				<li class="'.(($fileName =='areas')? "active" : "") . '"><a href="'.$root.'areas">
-				<i class="fa fa-angle-double-right"></i>Areas</a></li>
-              </ul>
-            </li>
-             <li class="' . (($fileName == 'register') ? "active" : "") . ' ' . (($fileName == 'userlist') ? "active" : "") . '
-			   treeview">
-              <a href="#">
-                <i class="fa fa-group"></i> <span>Management</span> <i class="fa fa-angle-left pull-right"></i>
-              </a>
-              <ul class="treeview-menu">
-                <li class="' . (($fileName == 'register') ? "active" : "") . '"><a href="' . $root . 'register">
-        <i class="fa fa-angle-double-right"></i>Create New User</a></li>
-                <li class="' . (($fileName == 'userlist') ? "active" : "") . '"><a href="' . $root . 'userlist">
-        <i class="fa fa-angle-double-right"></i>All Users</a></li>
-              </ul>
-            </li>
+          <div class="sb-search">
+            <i class="fa fa-search"></i>
+            <input type="text" id="sbFilter" placeholder="Find a page…" autocomplete="off">
+          </div>
+          <ul class="sidebar-menu">' . $menu . '
+            <li class="sb-none" style="display:none">No matching pages</li>
           </ul>
+          <div class="sb-foot">
+            <a href="' . $root . 'logout"><i class="fa fa-sign-out"></i> <span>Sign out</span></a>
+          </div>
         </section>
-        <!-- /.sidebar -->
       </aside>
+      <script>
+      (function () {
+        var input = document.getElementById("sbFilter");
+        if (!input) return;
+        input.addEventListener("input", function () {
+          var q = this.value.trim().toLowerCase(), any = false;
+          document.querySelectorAll(".sb .sidebar-menu > li").forEach(function (li) {
+            if (li.classList.contains("header") || li.classList.contains("sb-none")) { li.style.display = q ? "none" : ""; return; }
+            var subs = li.querySelectorAll(".treeview-menu > li"), hit = false;
+            var groupHit = li.querySelector("a > span").textContent.toLowerCase().indexOf(q) > -1;
+            subs.forEach(function (s) { var m = !q || groupHit || s.textContent.toLowerCase().indexOf(q) > -1; s.style.display = m ? "" : "none"; hit = hit || m; });
+            var show = !q || groupHit || hit;
+            li.style.display = show ? "" : "none";
+            var ul = li.querySelector(".treeview-menu");
+            if (ul) ul.style.display = q && show ? "block" : "";
+            any = any || show;
+          });
+          document.querySelector(".sb .sb-none").style.display = q && !any ? "" : "none";
+        });
+        input.addEventListener("keydown", function (e) {
+          if (e.key !== "Enter") return;
+          var link = Array.prototype.find.call(document.querySelectorAll(".sb .sidebar-menu a[href]:not([href=\'#\'])"),
+            function (a) { return a.offsetParent !== null; });
+          if (link) location.href = link.href;
+        });
+      })();
+      </script>';
+    }
 
+    /** Page titles/subtitles for pages that need more than the sidebar label. */
+    function page_meta() {
+        return [
+            'index'            => ['Dashboard', 'Overview of sales, purchases and stock'],
+            'sale_invoice'     => ['New Sale Invoice', 'Create an invoice for a customer'],
+            'invList'          => ['Sale Invoices', 'Search, view and print sale invoices'],
+            'edit_si'          => ['Edit Sale Invoice', 'Update items, rates and payment on an invoice'],
+            'purchase'         => ['New Purchase Invoice', 'Record stock bought from a vendor'],
+            'purchaseList'     => ['Purchase Invoices', 'Search, view and print purchase invoices'],
+            'edit_pi'          => ['Edit Purchase Invoice', 'Update items, rates and payment on a purchase'],
+            'brands'           => ['Brands', 'Manage the brands your products belong to'],
+            'opening_stock'    => ['Opening Stock', 'Set starting quantities and rates for products'],
+            'stockList'        => ['Stock List', 'Quantity and value of stock in hand'],
+            'transacc'         => ['Chart of Accounts', 'Customers, vendors, cash and expense accounts'],
+            'clients'          => ['Clients', 'Customers you sell to — add, search and edit client accounts'],
+            'vendors'          => ['Vendors', 'Suppliers you buy from — add, search and edit vendor accounts'],
+            'transactions'     => ['Transactions', 'Record receipts, payments and expenses'],
+            'transaction_edit' => ['Edit Transaction', 'Correct a recorded transaction'],
+            'ledger'           => ['Ledger', 'Account statement with running balance'],
+            'sale_rep'         => ['Sales Report', 'Sales by date range and customer'],
+            'purchase_rep'     => ['Purchase Report', 'Purchases by date range and vendor'],
+            'profitLoss'       => ['Profit & Loss', 'Gross profit on sales for a period'],
+            'netincome'        => ['Income & Expense', 'Net income after expenses for a period'],
+            'topProduct'       => ['Top Selling Items', 'Best-selling products by quantity and value'],
+            'area_pro_rep'     => ['Area-wise Products', 'Product sales broken down by area'],
+            'cityList'         => ['Cities', 'Cities used for customer addresses'],
+            'areas'            => ['Areas', 'Areas within cities for customer grouping'],
+            'register'         => ['Create User', 'Add a new staff login'],
+            'userlist'         => ['All Users', 'Staff accounts with access to the system'],
+        ];
+    }
 
-		';
+    /**
+     * Standard page header: breadcrumb + title + subtitle + optional action buttons (HTML).
+     * Title and breadcrumb group come from page_meta() / sidebar_menu() for the current script.
+     */
+    function page_header($title = null, $subtitle = null, $actions = '') {
+        $page = basename($_SERVER['SCRIPT_FILENAME'], '.php');
+        $root = (basename(dirname($_SERVER['SCRIPT_FILENAME'])) === basename(__DIR__)) ? '' : '../';
+        $meta = $this->page_meta();
+        $group = '';
+        foreach ($this->sidebar_menu() as $groups) {
+            foreach ($groups as $g) {
+                if (empty($g['items'])) continue;
+                foreach ($g['items'] as $it) {
+                    $pages = array_merge([basename($it[1])], isset($it[3]) ? $it[3] : []);
+                    if (in_array($page, $pages, true)) { $group = $g['label']; if ($title === null && !isset($meta[$page])) $title = $it[0]; }
+                }
+            }
+        }
+        if ($title === null)    $title = isset($meta[$page]) ? $meta[$page][0] : ucfirst($page);
+        if ($subtitle === null) $subtitle = isset($meta[$page]) ? $meta[$page][1] : '';
+        $h = function ($s) { return htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8'); };
+        echo '<div class="ph"><div>'
+           . '<div class="ph-crumb"><a href="' . $root . 'index"><i class="fa fa-home"></i> Home</a>'
+           . ($group ? '<span class="sep">/</span>' . $h($group) : '')
+           . '<span class="sep">/</span>' . $h($title) . '</div>'
+           . '<h1>' . $h($title) . '</h1>'
+           . ($subtitle ? '<p>' . $h($subtitle) . '</p>' : '')
+           . '</div>' . ($actions ? '<div class="ph-actions">' . $actions . '</div>' : '') . '</div>';
+        echo '<script>document.title = ' . json_encode($title . ' · AutoPOS') . ';</script>';
     }
 
     function get_header($root="") {
@@ -1193,7 +1039,7 @@ class crm {
 		$array=array("dr", "cr");
 		foreach($array as $arr)
 		{
-			$list.='<option value="'.$arr.'">'.strtoupper($arr).'</option>';
+			$list.='<option value="'.$arr.'"'.($type===$arr ? ' selected' : '').'>'.strtoupper($arr).'</option>';
 		}
 		return $list;
 	}
@@ -1246,7 +1092,7 @@ class crm {
 		$result=$this->selectData("trans_acc", "status='active' AND trans_acc_type='Cash' OR trans_acc_type='Bank'");
 		while($row=$result->fetch_assoc())
 		{
-			$list.='<option '.(($client_id==$row['trans_acc_id'])?'selected':'').' value="'.$row['trans_acc_id'].'">
+			$list.='<option '.(($accId==$row['trans_acc_id'])?'selected':'').' value="'.$row['trans_acc_id'].'">
 			'.$row['trans_acc_name'].'</option>';
 		}
 		return $list;
@@ -1326,35 +1172,64 @@ class crm {
 	// calcualte the total gross profit gp=gross profit	
 	public function gp($df, $dt)
 	{
-		$result=$this->selectData("sale_invoice","STR_TO_DATE(sale_date, '%d-%m-%Y') BETWEEN  STR_TO_DATE('$df', '%d-%m-%Y') AND STR_TO_DATE('$dt', '%d-%m-%Y ')");
-		$net_sale=0; $stp=0; $sts=0; $tpl=0;
-		while($row=$result->fetch_assoc())
+		$db = $this->db();
+		$df = $db->real_escape_string($df);
+		$dt = $db->real_escape_string($dt);
+		
+		// OPTIMIZED: Single query with JOIN instead of N+1 queries
+		$query = "SELECT 
+			si.s_id,
+			si.net_total,
+			si.bonus,
+			COALESCE(SUM(sd.p_rate * sd.qty), 0) as total_purchase,
+			COALESCE(SUM(sd.p_rate * sd.bonus_qty), 0) as total_bonus
+		FROM sale_invoice si
+		LEFT JOIN stock_details sd ON si.s_id = sd.si_id AND sd.type = 's'
+		WHERE STR_TO_DATE(si.sale_date, '%d-%m-%Y') BETWEEN STR_TO_DATE('$df', '%d-%m-%Y') AND STR_TO_DATE('$dt', '%d-%m-%Y')
+		GROUP BY si.s_id, si.net_total, si.bonus";
+		
+		$result = $db->query($query);
+		
+		if(!$result) {
+			return 0;
+		}
+		
+		$net_sale = 0; $stp = 0; $sts = 0; $tpl = 0;
+		while($row = $result->fetch_assoc())
 		{
-			//total purchase of invoice
-			$tp=0; $tb=0;
-			$query=$this->selectMultiData("p_rate, qty, bonus_qty", "stock_details", "si_id=".$row['s_id']." AND type='s'");
-			while($pRow=$query->fetch_assoc())
-			{
-				$tp+=$pRow['p_rate']*$pRow['qty'];
-				$tb+=$pRow['p_rate']*$pRow['bonus_qty'];
-			}
-			$net_sale=($row['net_total'])-($row['bonus']);
-				$stp+=$tp;
-				$sts+=$net_sale;
-				$tpl+=$net_sale-$tp;
+			$tp = $row['total_purchase'];
+			$tb = $row['total_bonus'];
+			$net_sale = ($row['net_total']) - ($row['bonus']);
+			$stp += $tp;
+			$sts += $net_sale;
+			$tpl += $net_sale - $tp;
 		}
 		return $tpl;
 	}
 	//calculate expense texp=total expense
 	public function texp($df, $dt)
 	{
-		$total=0;
-		$result=$this->selectData("trans_acc", "trans_acc_type='Expense' AND status='active'");
-		while($row=$result->fetch_assoc())
-		{
-			$total+=$this->u_total("trans", "amount", "STR_TO_DATE(trans_date, '%d-%m-%Y') BETWEEN  STR_TO_DATE('$df', '%d-%m-%Y') AND STR_TO_DATE('$dt', '%d-%m-%Y ') AND status='approved' AND trans_acc_id=".$row['trans_acc_id']."");
+		$db = $this->db();
+		$df = $db->real_escape_string($df);
+		$dt = $db->real_escape_string($dt);
+		
+		// OPTIMIZED: Single query with JOIN and GROUP BY instead of N+1 queries
+		$query = "SELECT 
+			COALESCE(SUM(t.amount), 0) as total_expense
+		FROM trans_acc ta
+		LEFT JOIN trans t ON ta.trans_acc_id = t.trans_acc_id 
+			AND STR_TO_DATE(t.trans_date, '%d-%m-%Y') BETWEEN STR_TO_DATE('$df', '%d-%m-%Y') AND STR_TO_DATE('$dt', '%d-%m-%Y')
+			AND t.status = 'approved'
+		WHERE ta.trans_acc_type = 'Expense' AND ta.status = 'active'";
+		
+		$result = $db->query($query);
+		
+		if(!$result) {
+			return 0;
 		}
-		return $total;
+		
+		$row = $result->fetch_assoc();
+		return $row['total_expense'];
 	}
 	//=================================CMS=============================================
 	function main_menu($menu_id="")

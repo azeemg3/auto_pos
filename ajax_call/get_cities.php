@@ -28,7 +28,7 @@ while($row=$result->fetch_assoc())
 			<td>'.$row['city_name'].'</td>
 			<td>'.$row['province'].'</td>
 			<td>'.$cm->u_value("countries", "country_name", "country_code=".$row['country_code']."").'</td>
-			<td><a class="btn btn-default btn-sm" onclick="del_rec(\'\',\'city\', \''.$row['city_id'].'\')">
+			<td><a class="btn btn-default btn-sm" onclick="del_rec(\''.$row['city_id'].'\', \'city\', \'\')">
 						<span class="glyphicon glyphicon-remove"></span>
 			</a></td>
 		</tr>

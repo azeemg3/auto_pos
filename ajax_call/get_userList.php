@@ -40,7 +40,7 @@ while($row=$query->fetch_assoc())
 						</a>
 					':'').'
 					'.(($cm->user_access("delete",$_SESSION['sessionId']))?'
-						<a class="btn btn-default btn-sm" onClick = del_rec(\'\',\'users\','.$row['id'].')>
+						<a class="btn btn-default btn-sm" onclick="del_rec(\''.$row['id'].'\', \'users\', \'\')">
 						<span class="glyphicon glyphicon-remove"></span>
 						</a>
 						':'').'
