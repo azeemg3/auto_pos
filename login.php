@@ -25,6 +25,27 @@
     .feats i { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; background: rgba(148,163,184,.12); color: #60a5fa; }
     .copy { color: #64748b; font-size: 12px; }
 
+    /* Developer / company advertisement card */
+    .dev { background: rgba(15,23,42,.55); border: 1px solid rgba(148,163,184,.18); border-radius: 14px; padding: 18px 20px; margin-top: 28px; max-width: 460px; backdrop-filter: blur(4px); }
+    .dev-tag { font-size: 11px; text-transform: uppercase; letter-spacing: .12em; color: #60a5fa; font-weight: 700; margin-bottom: 12px; }
+    .dev-head { display: flex; gap: 14px; align-items: center; }
+    .dev-av { width: 48px; height: 48px; flex: 0 0 48px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 17px; color: #fff;
+              background: linear-gradient(135deg, #3b82f6, #6366f1); }
+    .dev-name { color: #fff; font-weight: 700; font-size: 16px; }
+    .dev-role { color: #94a3b8; font-size: 13px; margin-top: 2px; }
+    .dev-sub { color: #cbd5e1; font-size: 13px; line-height: 1.55; margin: 12px 0 10px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+    .chips span { font-size: 11.5px; color: #bfdbfe; background: rgba(59,130,246,.14); border: 1px solid rgba(59,130,246,.28); padding: 3px 9px; border-radius: 999px; }
+    .dev-links { display: flex; flex-wrap: wrap; gap: 8px; }
+    .dev-links a { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 600; color: #e2e8f0; text-decoration: none;
+                   padding: 7px 12px; border-radius: 8px; background: rgba(148,163,184,.12); border: 1px solid rgba(148,163,184,.2); transition: background .15s; }
+    .dev-links a:hover { background: rgba(59,130,246,.3); }
+    .dev-links a.wa { background: rgba(34,197,94,.16); border-color: rgba(34,197,94,.35); color: #bbf7d0; }
+    .dev-links a.wa:hover { background: rgba(34,197,94,.3); }
+    .mdev { display: none; text-align: center; font-size: 12.5px; color: #64748b; margin-top: 14px; line-height: 1.6; }
+    .mdev a { color: #2563eb; font-weight: 600; text-decoration: none; }
+    @media (max-height: 820px) { .pitch h2 { font-size: 28px; } .pitch p { margin-bottom: 18px; } .feats { gap: 10px; } .dev { margin-top: 20px; } }
+
     .panel { display: flex; align-items: center; justify-content: center; padding: 40px 24px; background: #f8fafc; }
     .card { width: 100%; max-width: 400px; }
     .card h1 { font-size: 26px; margin: 0 0 6px; letter-spacing: -.01em; }
@@ -48,7 +69,7 @@
     .err { display: flex; gap: 10px; align-items: flex-start; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; border-radius: 10px;
            padding: 11px 14px; font-size: 13.5px; margin-bottom: 20px; }
     .foot { text-align: center; color: #94a3b8; font-size: 12px; margin-top: 28px; }
-    @media (max-width: 900px) { body { grid-template-columns: 1fr; } .brand { display: none; } .panel { min-height: 100vh; } }
+    @media (max-width: 900px) { body { grid-template-columns: 1fr; } .brand { display: none; } .panel { min-height: 100vh; } .mdev { display: block; } }
   </style>
 </head>
 <body>
@@ -63,8 +84,28 @@
         <li><i class="fa fa-book"></i> Customer &amp; vendor ledgers</li>
         <li><i class="fa fa-line-chart"></i> Profit, sales and expense reports</li>
       </ul>
+
+      <div class="dev">
+        <div class="dev-tag"><i class="fa fa-briefcase"></i>&nbsp; Built by</div>
+        <div class="dev-head">
+          <div class="dev-av">AK</div>
+          <div>
+            <div class="dev-name">Muhammad Azeem Khalid</div>
+            <div class="dev-role">Website &amp; Software Developer &middot; 12+ years experience</div>
+          </div>
+        </div>
+        <p class="dev-sub">Want a system like this for your business? I can build it for you, made to fit the way you work.</p>
+        <div class="chips">
+          <span>Business Websites</span><span>POS &amp; Billing Software</span><span>Lead Management Systems</span><span>Custom Business Software</span>
+        </div>
+        <div class="dev-links">
+          <a class="wa" href="https://wa.me/923244659501" target="_blank" rel="noopener"><i class="fa fa-whatsapp"></i> 0324 4659501</a>
+          <a href="https://www.linkedin.com/in/muhammad-azeem-khalid-83b06862/" target="_blank" rel="noopener"><i class="fa fa-linkedin"></i> LinkedIn</a>
+          <a href="https://azeemkhalid-portfolio.netlify.app/" target="_blank" rel="noopener"><i class="fa fa-briefcase"></i> Portfolio</a>
+        </div>
+      </div>
     </div>
-    <div class="copy">&copy; <?= date('Y') ?> Deu Tech · Leopardsoft Technologies</div>
+    <div class="copy">&copy; <?= date('Y') ?> Designed and Developed by Muhammad Azeem Khalid (03244659501)</div>
   </aside>
 
   <main class="panel">
@@ -95,6 +136,10 @@
         <button type="submit" class="btn" id="submitBtn"><i class="fa fa-sign-in"></i> Sign in</button>
       </form>
       <div class="foot">AutoPOS v2.0</div>
+      <div class="mdev">Need a website, POS or lead management system?<br>Contact <b>Muhammad Azeem Khalid</b>:<br>
+        <a href="https://wa.me/923244659501" target="_blank" rel="noopener"><i class="fa fa-whatsapp"></i> WhatsApp</a> &middot;
+        <a href="https://www.linkedin.com/in/muhammad-azeem-khalid-83b06862/" target="_blank" rel="noopener">LinkedIn</a> &middot;
+        <a href="https://azeemkhalid-portfolio.netlify.app/" target="_blank" rel="noopener">Portfolio</a></div>
     </div>
   </main>
 

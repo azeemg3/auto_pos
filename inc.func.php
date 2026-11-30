@@ -137,7 +137,7 @@ class crm {
         <div class="pull-right hidden-xs">
           <span class="text-muted">v2.0</span>
         </div>
-        &copy; 2017–'.date("Y").' <a href="#">Deu Tech</a> · Designed &amp; developed by Leopardsoft Technologies
+        &copy; '.date("Y").' Designed and Developed by Muhammad Azeem Khalid (03244659501)
       </footer>
     </div><!-- ./wrapper -->';
     }
