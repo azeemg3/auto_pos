@@ -23,3 +23,7 @@
 /app/Config/core.php
 /app/Config/database.php
 /vendors/*
+
+# Environment-specific DB credentials (keep local & live separate)
+/config/database.local.php
+/config/database.production.php

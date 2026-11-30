@@ -3,18 +3,26 @@ require_once'php_classes/dashboardClass.php';
 class crm {
 
     function db() {
-        $servername = 'localhost';
-        $username = "root";
-        $password = "";
-        $db = "auto_pos";
+        // DB credentials live in git-ignored files so local and live never conflict:
+        //   config/database.local.php      -> used if present (local machine)
+        //   config/database.production.php -> used otherwise (live server)
+        $localCfg = __DIR__ . '/config/database.local.php';
+        $prodCfg  = __DIR__ . '/config/database.production.php';
+        if (is_file($localCfg)) {
+            $cfg = require $localCfg;
+        } elseif (is_file($prodCfg)) {
+            $cfg = require $prodCfg;
+        } else {
+            die("Database config missing. Copy config/database.example.php to config/database.local.php or config/database.production.php.");
+        }
         // Create connection
-        $conn = new mysqli($servername, $username, $password, $db);
+        $conn = new mysqli($cfg['host'], $cfg['username'], $cfg['password'], $cfg['database']);
         // Check connection
         if ($conn->connect_error) {
             die("Connection failed: " . $conn->connect_error);
         }
         // Set charset to UTF-8 for proper Urdu/Arabic text support
-        $conn->set_charset("utf8");
+        $conn->set_charset(isset($cfg['charset']) ? $cfg['charset'] : "utf8");
         return $conn;
         //$conn->close();
     }
