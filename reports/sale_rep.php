@@ -112,9 +112,9 @@ disp_setting+="scrollbars=yes,width=1000, height=800, left=100, top=25";
    docprint.document.write('</head><body onLoad="self.print()"><center>');
    docprint.document.write('<div id="print"><div id="wrapper">');
    docprint.document.write('<div id="header">');
-   docprint.document.write('<div id="tvt"><img width="180" src="../images/deutech.png"></div>');//images
+   docprint.document.write('<div id="tvt"><img width="90" src="../<?php echo $cm->biz('logo_sm'); ?>"></div>');//images
     docprint.document.write('<div id="header-mid">');
-	 docprint.document.write('<div id=""><h3>DEU TECH PHARMACEUTICALS</h3></div>');
+	 docprint.document.write('<div id=""><h3><?php echo htmlspecialchars($cm->biz('name'), ENT_QUOTES); ?></h3></div>');
 	 docprint.document.write('<p align="center"></p>');
 	docprint.document.write('</div>');
    docprint.document.write('</div>');

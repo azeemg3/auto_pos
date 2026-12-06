@@ -1,9 +1,11 @@
+<?php $biz = require __DIR__ . '/config/business.php'; ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Sign in · AutoPOS</title>
+  <title>Sign in · <?= htmlspecialchars($biz['name']) ?></title>
+  <link rel="icon" href="<?= $biz['favicon'] ?>">
   <link rel="stylesheet" href="bootstrap/css/font-awesome.min.css">
   <style>
     * { box-sizing: border-box; }
@@ -16,6 +18,8 @@
                    background: radial-gradient(closest-side, rgba(99,102,241,.35), rgba(99,102,241,0)); }
     .brand > * { position: relative; z-index: 1; }
     .logo { display: flex; align-items: center; gap: 12px; font-size: 20px; font-weight: 700; color: #fff; }
+    .logo img { width: 56px; height: 56px; border-radius: 50%; background: #fff; padding: 3px; object-fit: contain; }
+    .card-logo { display: block; width: 84px; height: 84px; margin: 0 0 18px; border-radius: 50%; object-fit: contain; }
     .logo i { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; background: linear-gradient(135deg, #3b82f6, #6366f1); font-size: 19px; }
     .logo b { color: #60a5fa; }
     .pitch h2 { font-size: 34px; line-height: 1.2; margin: 0 0 14px; color: #fff; letter-spacing: -.02em; max-width: 440px; }
@@ -74,9 +78,9 @@
 </head>
 <body>
   <aside class="brand">
-    <div class="logo"><i class="fa fa-cogs"></i><span>Auto<b>POS</b></span></div>
+    <div class="logo"><img src="<?= $biz['logo_sm'] ?>" alt=""><span><?= htmlspecialchars($biz['name']) ?></span></div>
     <div class="pitch">
-      <h2>Run your auto parts business from one place.</h2>
+      <h2>Run your agro business from one place.</h2>
       <p>Billing, purchasing, stock and accounts — fast at the counter, clear in the back office.</p>
       <ul class="feats">
         <li><i class="fa fa-bolt"></i> Quick sale &amp; purchase invoicing</li>
@@ -110,6 +114,7 @@
 
   <main class="panel">
     <div class="card">
+      <img class="card-logo" src="<?= $biz['logo_sm'] ?>" alt="<?= htmlspecialchars($biz['name']) ?>">
       <h1>Welcome back</h1>
       <p class="lead">Sign in to your account to continue.</p>
 

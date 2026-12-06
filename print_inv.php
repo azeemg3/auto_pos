@@ -30,21 +30,22 @@ table {
     caption-side: bottom;
 }
 </style>
+<meta charset="utf-8">
 <title>Sale Invoice</title>
 <body onLoad="print_data()" style="margin-top:0px;">
 <br>
 <br>
 <table border="0" align="center" style="border-collapse:collapse;" cellpadding="2">
   <caption><br>
-  Thanks for your visit.
+  <?php echo htmlspecialchars($cm->biz('thanks_ur')); ?><br>Thanks for your visit.
   </caption>
   <thead>
     <tr>
         <td align="center" colspan="5" style="border: 0px;">
-            <!-- <div style="float: left;"><img src="images/logo.png" width="40"></div> -->
-       <div id="" style="font-size:10px;">786 Autos<br> <span style="font-size: 8px;">Autos Spare Parts</span> </div>
-        <p align="center" style="font-size:6px;">Chandni Chowk Sankhtra Road Dhamthal.<br>For Contact: 0307-6340250/0333-8716427
-
+            <?php $biz = $cm->biz(); ?>
+            <img src="<?php echo $biz['logo_sm']; ?>" width="48" alt="" style="display:block;margin:0 auto 2px;">
+       <div style="font-size:10px;font-weight:bold;"><?php echo htmlspecialchars($biz['name']); ?><br> <span style="font-size: 8px;font-weight:normal;"><?php echo htmlspecialchars($biz['tagline']); ?></span> </div>
+        <p align="center" style="font-size:6px;"><?php echo htmlspecialchars($biz['address']); ?><br>Ph: <?php echo htmlspecialchars($biz['phone']); ?>
  </p>
         <br>
         <span style="float:left;">Client Name: <?php echo $cm->u_value("trans_acc", "trans_acc_name", "trans_acc_id=".$row['client_id'].""); ?></span>

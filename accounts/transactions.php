@@ -22,7 +22,7 @@ $cm->get_header("../");
 <script>
 document.title='Transaction A/C';
 </script>
-<body onLoad="call_ajax('ajax_call/get_transaction','', 'get_transaction')">
+<body>
 <?php echo $cm->loader(); ?>
 <!-- ==================Modal for Edit trans account====================-->
 <div class="modal fade" id="transaction" role="dialog">
@@ -138,8 +138,7 @@ document.title='Transaction A/C';
         <!-- col-lg-2-->
         <div class="col-md-1">
             <div class="form-group">
-             <button type="button" class="btn btn-sm btn-primary" 
-             onClick="call_ajax('ajax_call/get_transaction','searchForm', 'get_transaction')">
+             <button type="button" class="btn btn-sm btn-primary" id="transSearch">
              <i class="fa fa-search"></i> Search</button>
             </div>
         </div>
@@ -153,7 +152,7 @@ document.title='Transaction A/C';
    </form>
    <div class="clearfix"></div>
    <div class="table-responsive">
-  <table class="table table-bordered table-striped">
+  <table class="table table-bordered table-striped" id="transTable" style="width:100%">
     <thead>
       <tr style="background:#cdcccc; box-shadow:0px 0 1px #777 inset; font-size:12px;">
             	<th>Voucher#</th>
@@ -164,7 +163,7 @@ document.title='Transaction A/C';
                 <th>Action</th>
             </tr>
     </thead>
-    <tbody class="get_transaction"></tbody>
+    <tbody></tbody>
     </table>
   </div>
 </div>
@@ -186,3 +185,26 @@ document.title='Transaction A/C';
  <?php 
 $cm->get_footer("../");
 ?>
+<script>
+// Server-side paged transaction list (DataTables).
+(function ($) {
+  $.fn.dataTable.ext.errMode = 'none';
+  var $f = $('#searchForm');
+  window.transTable = $('#transTable').on('error.dt', function (e, s, t, msg) {
+      var x = s.jqXHR || {};
+      if (x.status === 401) { window.location = '../login'; return; }
+      if (typeof notify === 'function') notify('Could not load transactions', 'error', (x.responseJSON && x.responseJSON.error) || 'Please refresh the page and try again.');
+    }).DataTable({
+    serverSide: true, processing: true, searchDelay: 400,
+    pageLength: 25, lengthMenu: [10, 25, 50, 100], order: [[0, 'desc']],
+    ajax: { url: 'ajax_call/transaction_list', type: 'POST',
+            data: function (d) { d.df = $f.find('[name=df]').val(); d.dt = $f.find('[name=dt]').val(); d.trans_acc = $f.find('[name=trans_acc]').val(); } },
+    columns: [{ width: '8%' }, { width: '10%' }, null, null, { className: 'text-right', width: '10%' }, { orderable: false, searchable: false, width: '12%' }],
+    language: { search: 'Search:', searchPlaceholder: 'A/C, narration, voucher…', processing: '<i class="fa fa-spinner fa-spin"></i> Loading…',
+                emptyTable: 'No transactions found', zeroRecords: 'No matching transactions found', lengthMenu: 'Show _MENU_' }
+  });
+  $('#transSearch').on('click', function () { transTable.ajax.reload(); });
+  // refresh the list after a new transaction is saved from the modal
+  $(document).ajaxSuccess(function (e, xhr, opt) { if (opt.url && opt.url.indexOf('get_trans_action') === 0 && $.trim(xhr.responseText) === '1') transTable.ajax.reload(null, false); });
+})(jQuery);
+</script>

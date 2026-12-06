@@ -34,7 +34,8 @@ document.title='Sale Invoice';
             <h4> <i class="icon fa fa-check"></i> Alert!</h4>
             Opration Successfull..............<a href="" class="btn btn-link">Add New</a> OR  
             <a href="invList"  class="btn btn-primary">Ok</a> OR 
-            <a target="_blank" id="printInv" class="btn btn-info btn-sm"><i class="fa fa-print"></i></a> 
+            <!-- Thermal receipt (disabled, A4 is the default) <a target="_blank" id="printInv" class="btn btn-info btn-sm" title="Thermal receipt"><i class="fa fa-print"></i></a> -->
+            <a target="_blank" id="printInvA4" class="btn btn-info btn-sm" title="A4 invoice"><i class="fa fa-print"></i></a> 
             </div>
         </div>
       </div>

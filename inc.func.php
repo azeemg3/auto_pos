@@ -27,6 +27,65 @@ class crm {
         //$conn->close();
     }
 
+    /** Business details from config/business.php (name, address, logo, payment...). */
+    function biz($key = null) {
+        static $b = null;
+        if ($b === null) { $b = require __DIR__ . '/config/business.php'; }
+        return $key === null ? $b : (isset($b[$key]) ? $b[$key] : '');
+    }
+
+    /* ---------- invoice sharing (WhatsApp links) ---------- */
+
+    /** Per-server secret for share links. Created once in config/share_secret.php (git-ignored). */
+    function share_secret() {
+        static $s = null;
+        if ($s !== null) return $s;
+        $f = __DIR__ . '/config/share_secret.php';
+        if (is_file($f)) { $s = require $f; if (is_string($s) && strlen($s) >= 32) return $s; }
+        $s = bin2hex(random_bytes(32));
+        if (!@file_put_contents($f, "<?php\n// Secret for invoice share links. Changing it breaks links already sent.\nreturn '" . $s . "';\n", LOCK_EX)) {
+            // config/ not writable: fall back to a key derived from the DB settings (still private to this server)
+            $cfgFile = is_file(__DIR__ . '/config/database.local.php') ? '/config/database.local.php' : '/config/database.production.php';
+            $s = hash('sha256', 'share|' . serialize(@include __DIR__ . $cfgFile) . '|' . __DIR__);
+        }
+        return $s;
+    }
+
+    /** Unguessable token that lets someone without a login open one invoice. */
+    function invoice_token($invId) {
+        return substr(hash_hmac('sha256', 'inv:' . (int) $invId, $this->share_secret()), 0, 20);
+    }
+
+    function invoice_token_ok($invId, $token) {
+        return is_string($token) && $token !== '' && hash_equals($this->invoice_token($invId), $token);
+    }
+
+    /** Absolute URL of the app folder, e.g. https://example.com/auto_pos/ */
+    function base_url() {
+        $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+            || (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https');
+        $host = isset($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] : 'localhost';
+        $docRoot = str_replace('\\', '/', (string) realpath(isset($_SERVER['DOCUMENT_ROOT']) ? $_SERVER['DOCUMENT_ROOT'] : ''));
+        $appDir  = str_replace('\\', '/', (string) realpath(__DIR__));
+        $path = ($docRoot !== '' && stripos($appDir, $docRoot) === 0) ? substr($appDir, strlen($docRoot)) : '';
+        return ($https ? 'https' : 'http') . '://' . $host . '/' . trim($path, '/') . ($path !== '' && trim($path, '/') !== '' ? '/' : '');
+    }
+
+    /** Public link to the A4 invoice that works without logging in. */
+    function invoice_share_url($invId) {
+        return $this->base_url() . 'print_inv_a4?invId=' . (int) $invId . '&t=' . $this->invoice_token($invId);
+    }
+
+    /** Find a Pakistani mobile number in free text and return it as 923XXXXXXXXX, or '' if none. */
+    function wa_phone($text) {
+        $digits = preg_replace('/\D+/', '', (string) $text);
+        if (preg_match('/^03\d{9}$/', $digits)) return '92' . substr($digits, 1);
+        if (preg_match('/^923\d{9}$/', $digits)) return $digits;
+        if (preg_match('/^3\d{9}$/', $digits)) return '92' . $digits;
+        if (preg_match('/(?:\+?92|0)?[\s\-]*3\d{2}[\s\-]*\d{7}/', (string) $text, $m)) return $this->wa_phone($m[0]);
+        return '';
+    }
+
     var $css_files;
     var $js_files;
 	function sessionStart()
@@ -64,6 +123,7 @@ class crm {
         $this->add_css($root, "plugins/bootstrap-wysihtml5/bootstrap3-wysihtml5.min.css", "all");
     		$this->add_css($root, "plugins/select2/select2.min.css", "all");
     		$this->add_css($root, "plugins/timepicker/bootstrap-timepicker.min.css", "all");
+    		$this->add_css($root, "plugins/datatables/dataTables.bootstrap.css", "all");
     		$this->add_css($root, "bootstrap/css/myStyle.css", "all");
         $this->add_css($root, "bootstrap/css/media-query.css", "all");
         $this->add_css($root, "bootstrap/css/theme.css", "all");
@@ -79,6 +139,8 @@ class crm {
         echo ' <script src="' . $root . 'plugins/jQuery/jQuery-2.1.4.min.js"></script>
     <script src="' . $root . 'bootstrap/js/jquery-ui.min.js"></script>
     <script src="' . $root . 'bootstrap/js/bootstrap.min.js"></script>
+    <script src="' . $root . 'plugins/datatables/jquery.dataTables.min.js"></script>
+    <script src="' . $root . 'plugins/datatables/dataTables.bootstrap.min.js"></script>
     <script src="' . $root . 'bootstrap/js/raphael-min.js"></script>
     <script src="' . $root . 'plugins/morris/morris.min.js"></script>
     <script src="' . $root . 'plugins/sparkline/jquery.sparkline.min.js"></script>
@@ -152,8 +214,8 @@ class crm {
 				<html><head>
     				<meta charset="utf-8">
 					<meta http-equiv="X-UA-Compatible" content="IE=edge">
-					<link rel="icon" href="' . $root . 'branch_logo/logo.png" />
-					<title>AutoPOS</title>
+					<link rel="icon" href="' . $root . $this->biz('favicon') . '" />
+					<title>' . htmlspecialchars($this->biz('name')) . '</title>
 					<!-- Tell the browser to be responsive to screen width -->
 					<meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport">
 					<!-- Bootstrap 3.3.5 -->';
@@ -182,9 +244,9 @@ class crm {
         <!-- Logo -->
         <a href="' . $root . 'index" class="logo">
           <!-- mini logo for sidebar mini 50x50 pixels -->
-          <span class="logo-mini"><b>A</b>P</span>
+          <span class="logo-mini"><img src="' . $root . $this->biz('logo_sm') . '" alt="" class="brand-logo"></span>
           <!-- logo for regular state and mobile devices -->
-          <span class="logo-lg"><i class="fa fa-cogs"></i>Auto<b>POS</b></span>
+          <span class="logo-lg"><img src="' . $root . $this->biz('logo_sm') . '" alt="" class="brand-logo"> ' . htmlspecialchars($this->biz('short')) . '</span>
         </a>
         <!-- Header Navbar: style can be found in header.less -->
         <nav class="navbar navbar-static-top" role="navigation">
@@ -226,13 +288,13 @@ class crm {
               <!-- User Account: style can be found in dropdown.less -->
               <li class="dropdown user user-menu">
                 <a href="#" class="dropdown-toggle" data-toggle="dropdown">
-                  <img src="'.$root.'images/deutech.png" class="user-image" alt="User Image">
+                  <img src="'.$root.$this->biz('logo_sm').'" class="user-image" style="background:#fff" alt="User Image">
                   <span class="hidden-xs">'.$this->u_value("user", "name", "id=".$_SESSION['sessionId']."").'</span>
                 </a>
                 <ul class="dropdown-menu">
                   <!-- User image -->
                   <li class="user-header">
-                    <img src="'.$root.'images/deutech.png" class="img-circle" alt="User Image">
+                    <img src="'.$root.$this->biz('logo_sm').'" class="img-circle" style="background:#fff" alt="User Image">
                     <p>
                       <small>Member since<br>
 					  ('.$this->mem_sicne($this->u_value("user", "date_created", "id=".$_SESSION['sessionId']."")).')

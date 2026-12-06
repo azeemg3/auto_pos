@@ -27,3 +27,4 @@
 # Environment-specific DB credentials (keep local & live separate)
 /config/database.local.php
 /config/database.production.php
+/config/share_secret.php

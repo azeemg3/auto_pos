@@ -189,7 +189,9 @@ if ($wr && ($w = $wr->fetch_assoc())) $DEFAULT_CLIENT = (int) $w['trans_acc_id']
    <h3>Invoice saved</h3>
    <p id="siDoneTxt"></p>
    <div class="btns">
-     <a class="btn btn-default" id="siDonePrint" target="_blank"><i class="fa fa-print"></i> Print</a>
+     <!-- Thermal receipt (disabled, A4 is the default) <a class="btn btn-default" id="siDonePrint" target="_blank"><i class="fa fa-print"></i> Receipt</a> -->
+     <a class="btn btn-default" id="siDonePrintA4" target="_blank"><i class="fa fa-print"></i> Print</a>
+     <a class="btn btn-success" id="siDoneWa" target="_blank" style="background:#25d366;border-color:#1fb855"><i class="fa fa-whatsapp"></i> WhatsApp</a>
      <a class="btn btn-default" href="invList"><i class="fa fa-list"></i> All invoices</a>
      <button type="button" class="btn btn-primary" id="siDoneNew"><i class="fa fa-plus"></i> New invoice</button>
    </div>
@@ -395,9 +397,11 @@ if ($wr && ($w = $wr->fetch_assoc())) $DEFAULT_CLIENT = (int) $w['trans_acc_id']
     $.post('ajax_call/s_action', $('#siForm').serialize()).done(function (data) {
       var rec = String(data).split('~');
       if ($.trim(rec[0]) === '1') {
-        var id = $.trim(rec[1]), url = 'print_inv?invId=' + id;
+        var id = $.trim(rec[1]), url = 'print_inv_a4?invId=' + id; // A4 by default (thermal: 'print_inv?invId=')
         if (win) win.location = url;
-        $('#siDonePrint').attr('href', url);
+        // $('#siDonePrint').attr('href', 'print_inv?invId=' + id); // thermal receipt, disabled
+        $('#siDonePrintA4').attr('href', url);
+        $('#siDoneWa').attr('href', 'print_inv_a4?invId=' + id + '&share=1');
         $('#siDoneTxt').html('Invoice <b>#' + esc(id) + '</b> for <b>' + esc($client.find(':selected').text().trim()) + '</b> · Rs ' + fmt($('#fNet').val()));
         $('#siDone').modal({ backdrop: 'static' });
       } else { if (win) win.close(); toast($.trim(rec[0]) || 'Could not save the invoice', true); }

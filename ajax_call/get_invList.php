@@ -27,7 +27,9 @@ while($row=$result->fetch_assoc())
 				<td>'.$cm->show_bal_format($row['net_total']).'</td>
 				
 				<td width="15%">
-					<a class="btn btn-app" target="_blank" href="print_inv?invId='.$row['s_id'].'"><i class="fa fa-print"></i></a>
+					<!-- Thermal receipt (disabled, A4 is the default) <a class="btn btn-app" target="_blank" title="Thermal receipt" href="print_inv?invId='.$row['s_id'].'"><i class="fa fa-print"></i></a> -->
+					<a class="btn btn-app" target="_blank" title="A4 invoice" href="print_inv_a4?invId='.$row['s_id'].'"><i class="fa fa-print"></i></a>
+					<a class="btn btn-app" target="_blank" title="Share on WhatsApp" style="color:#25d366" href="print_inv_a4?invId='.$row['s_id'].'&share=1"><i class="fa fa-whatsapp"></i></a>
 					<a class="btn btn-app" href="javascript:void(0)" onClick="sale_invoice_view('.$row['s_id'].')">
 					<i class="fa fa-eye"></i></a>
 					<a  class="btn btn-app" href="edit_si?id='.$row['s_id'].'"><i class="fa fa-edit"></i></a>

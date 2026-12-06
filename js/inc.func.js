@@ -593,7 +593,7 @@ function add_new_acc(formData)
 			if(code === '1')
 			{
 				var isEdit = +$form.find("input[name='trans_acc_id']").val() > 0;
-				$(".get_trans_acc").html(data.slice(i + 1));
+				if (window.accTable) accTable.ajax.reload(null, false); else $(".get_trans_acc").html(data.slice(i + 1));
 				document.getElementById(formData).reset();
 				$form.find("input[name='trans_acc_id']").val(0);
 				$("#transacc").modal('hide');
@@ -734,7 +734,8 @@ function sale_invoice()
 				if(rec[0]==1)
 				{
 					$("#success-loader").modal({backdrop: 'static'});
-					$("#printInv").attr("href","print_inv?invId="+rec[1]);
+					// $("#printInv").attr("href","print_inv?invId="+rec[1]); // thermal receipt, disabled
+					$("#printInvA4").attr("href","print_inv_a4?invId="+rec[1]);
 				}
 				else
 				{
@@ -807,7 +808,8 @@ function update_sale_invoice(sId)
 				if(rec[0]==1)
 				{
 					$("#success-loader").modal({backdrop: 'static'});
-					$("#printInv").attr("href","print_inv?invId="+rec[1]);
+					// $("#printInv").attr("href","print_inv?invId="+rec[1]); // thermal receipt, disabled
+					$("#printInvA4").attr("href","print_inv_a4?invId="+rec[1]);
 				}
 				else
 				{

@@ -96,11 +96,11 @@ table{ font-size:12px;}
 <p id="bg-text"></p>
 <div id="wrapper">
 <div id="header">
-        	<div id="tvt"></div>
+        	<?php $biz = $cm->biz(); ?><div id="tvt"><img width="90" src="../<?php echo $biz['logo_sm']; ?>" alt=""></div>
             <div id="header-mid">
-            	<div id="txt" style="font-size:20px;">786 Autos</div>
-                <p align="center">Dhemthal Narowal<br>
-                      Mobile: 0307-634050<br>
+            	<div id="txt" style="font-size:20px;"><?php echo htmlspecialchars($biz['name']); ?></div>
+                <p align="center"><?php echo htmlspecialchars($biz['address']); ?><br>
+                      Mobile: <?php echo htmlspecialchars($biz['phone']); ?><br>
     			</p>
             </div>
             <!--<div id="iata"></div>-->

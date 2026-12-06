@@ -32,16 +32,15 @@ table{ font-size:12px;}
 <title>Print Sale Report</title>
 <body onLoad="print_data()">
 <div id="print_data">
-<p id="bg-text"><img src="images/deutech.jpg" width="300"></p>
+<p id="bg-text"></p>
 <div id="wrapper">
 <div id="header">
-        	<div id="tvt"><img width="180" src="images/deutech.png"></div>
+        	<?php $biz = $cm->biz(); ?><div id="tvt"><img width="90" src="<?php echo $biz['logo_sm']; ?>" alt=""></div>
             <div id="header-mid">
-            	<div id="txt" style="font-size:20px;">DEU TECH PHARMACEUTICALS</div>
+            	<div id="txt" style="font-size:20px;"><?php echo htmlspecialchars($biz['name']); ?></div>
                 <p align="center">
-                      307-R-II Johar Town Lahore<br>
-                      Phone: 0322-7862800<br>
-                      LIC# 01-A|AIT|II|2014
+                      <?php echo htmlspecialchars($biz['address']); ?><br>
+                      Phone: <?php echo htmlspecialchars($biz['phone']); ?>
     			</p>
             </div>
             <!--<div id="iata"></div>-->
@@ -114,11 +113,5 @@ table{ font-size:12px;}
 <center>
 <div  style="bottom:20;width:1000PX;text-align:justify;  position:absolute;">
 	<p align="left">Sign ___________________________</p>
-	<p style="bottom:10px; border:1px solid black; border-radius:4px; padding:10px;">
-    FORM 2A (SEE RULE 19 & 30) WARRANTY UNDER SECTION 23(1).
-    (1) OF THE DRUG ACT' 1976<br>
-    I UMAIR HASSAN Being resident in Pakistan carrying business at 307-R, II Johar Town , Lahore Under the name of M/S Deu Tech Pharmaceutical and being Authorized agent of the drugs described above, do hereby warranty that the drugs described above as sold by us, Specified and contained in the bill of sales, or not contravene in anyway the provisions of section 23 of the Drughs Act, 1976.<br>
-    <strong>Note:</strong> This warranty does not apply Unani, Natural Homeopathic, Cosmo Derma, Dispensing, Bio-Chemical systems of meicines and general items if any mentioned in this cash memo/ Invoices.
-    </p>
 </div>
 </center>

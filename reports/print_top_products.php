@@ -238,11 +238,11 @@ tbody tr:hover {
 <div class="print-container">
     <!-- Header Section -->
     <div class="header-section">
-        <?php if(file_exists('../images/deutech.png')): ?>
-        <img src="../images/deutech.png" alt="Company Logo" class="logo">
+        <?php $biz = $cm->biz(); if(file_exists('../'.$biz['logo_sm'])): ?>
+        <img src="../<?php echo $biz['logo_sm']; ?>" alt="Company Logo" class="logo">
         <?php endif; ?>
-        <div class="company-name">786 Autos</div>
-        <div class="company-tagline">Auto Spare Parts & Accessories</div>
+        <div class="company-name"><?php echo htmlspecialchars($biz['name']); ?></div>
+        <div class="company-tagline"><?php echo htmlspecialchars($biz['tagline']); ?></div>
     </div>
 
     <!-- Report Title -->
@@ -309,7 +309,7 @@ tbody tr:hover {
     <!-- Footer Section -->
     <div class="footer-section">
         <p>This is a computer-generated report. Generated on <?php echo date('d-m-Y H:i:s'); ?></p>
-        <p>© <?php echo date('Y'); ?> 786 Autos - All Rights Reserved</p>
+        <p>© <?php echo date('Y'); ?> <?php echo htmlspecialchars($biz['name']); ?> - All Rights Reserved</p>
     </div>
 </div>
 </body>

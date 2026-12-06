@@ -26,7 +26,7 @@ $listTypeField = '<input type="hidden" name="list_type" value="' . $ACC_TYPE . '
 <script>
 document.title='Transaction A/C';
 </script>
-<body onLoad="call_ajax('../ajax_call/trans_acc_action','searchForm', 'get_trans_acc')">
+<body>
 <!-- ==================Modal for Edit trans account====================-->
 <div class="modal fade" id="transacc" role="dialog">
     <div class="modal-dialog">
@@ -198,27 +198,14 @@ document.title='Transaction A/C';
             </div>
         </div>
         <?php endif; ?>
-        <!-- col-lg-2-->
-        <div class="col-md-2">
-            <div class="form-group">
-             <input type="text" class="form-control input-sm" name="trans_acc_name" placeholder="Search <?= $accLabel ?> Name">
-            </div>
-        </div>
-        <!-- col-lg-2-->
-        <div class="col-md-1">
-            <div class="form-group">
-             <button type="button" class="btn btn-sm btn-primary" onClick="call_ajax('../ajax_call/trans_acc_action','searchForm', 'get_trans_acc')">
-             <i class="fa fa-search"></i> Search</button>
-            </div>
-        </div>
-        <!-- col-lg-2-->
+        <!-- name search: use the Search box above the table -->
    </form>
    <div class="clearfix"></div>
    <div class="table-responsive">
-  <table class="table table-bordered table-striped">
+  <table class="table table-bordered table-striped" id="accTable" style="width:100%">
     <thead>
       <tr style="background:#cdcccc; box-shadow:0px 0 1px #777 inset; font-size:12px;">
-            	<th width="10%">A/C Name</th>
+            	<th width="16%">A/C Name</th>
                 <th>A/C </th>
                 <th>City</th>
                 <th>Area</th>
@@ -227,7 +214,7 @@ document.title='Transaction A/C';
                 <th width="10%">Action</th>
             </tr>
     </thead>
-    <tbody class="get_trans_acc"></tbody>
+    <tbody></tbody>
     </table>
   </div>
 </div>
@@ -249,3 +236,24 @@ document.title='Transaction A/C';
  <?php 
 $cm->get_footer("../");
 ?>
+<script>
+// Server-side paged account list (DataTables).
+(function ($) {
+  $.fn.dataTable.ext.errMode = 'none';
+  var $type = $('#searchForm [name=ser_trans_acc_type]');
+  window.accTable = $('#accTable').on('error.dt', function (e, s, t, msg) {
+      var x = s.jqXHR || {};
+      if (x.status === 401) { window.location = '../login'; return; }
+      if (typeof notify === 'function') notify('Could not load the list', 'error', (x.responseJSON && x.responseJSON.error) || 'Please refresh the page and try again.');
+    }).DataTable({
+    serverSide: true, processing: true, searchDelay: 400,
+    pageLength: 25, lengthMenu: [10, 25, 50, 100], order: [],
+    ajax: { url: '../ajax_call/trans_acc_list', type: 'POST',
+            data: function (d) { d.list_type = $('#searchForm [name=list_type]').val() || ''; d.ser_trans_acc_type = $type.val() || ''; } },
+    columns: [null, null, null, null, { className: 'text-right' }, null, { orderable: false, searchable: false }],
+    language: { search: 'Search:', searchPlaceholder: 'Name, city, area…', processing: '<i class="fa fa-spinner fa-spin"></i> Loading…',
+                emptyTable: 'No accounts yet', zeroRecords: 'No matching accounts found', lengthMenu: 'Show _MENU_' }
+  });
+  $type.on('change', function () { accTable.ajax.reload(); });
+})(jQuery);
+</script>
