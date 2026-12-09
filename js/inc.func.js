@@ -933,6 +933,11 @@ function get_acc_ledger()
 			$("#get_acc_ledger").html(acc_ledger);
 			}
 			$("#loader").hide();
+		},
+		error: function(xhr)
+		{
+			$("#loader").hide();
+			alert("Could not load the ledger (server error " + xhr.status + "). Please try again.");
 		}
 	});
 }
