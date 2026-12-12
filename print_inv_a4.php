@@ -15,6 +15,7 @@ if ($invId > 0) {
 }
 if (!$row) { http_response_code(404); exit('Invoice not found.'); }
 
+header('Cache-Control: no-store, no-cache, must-revalidate'); // always show the latest invoice layout
 $biz = $cm->biz();
 $pay = $biz['payment'];
 $h   = function ($v) { return htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8'); };
@@ -54,7 +55,7 @@ $shareInfo = [
 <title>Invoice #<?= $h($cm->serial($invId)) ?> · <?= $h($biz['name']) ?></title>
 <link rel="icon" href="<?= $h($biz['favicon']) ?>">
 <style>
-  @page { size: A4; margin: 14mm 14mm 12mm; }
+  @page { size: A4; margin: 14mm 14mm 1mm; }
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; }
   body { font-family: Roboto, "Segoe UI", Arial, "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", sans-serif; color: #111; font-size: 13px; background: #e5e7eb;
@@ -105,7 +106,11 @@ $shareInfo = [
   .foot .thanks { color: #555; font-size: 15px; }
   .foot .thanks small { display: block; font-family: inherit; direction: ltr; font-size: 11px; color: #888; }
   .foot .sign { width: 200px; border-top: 2px solid #111; text-align: center; padding-top: 6px; }
-  .by { text-align: center; color: #aaa; font-size: 10px; margin-top: 22px; }
+  .sheet { display: flex; flex-direction: column; }
+  .by { margin-top: auto; padding-top: 28px; text-align: center; color: #888; font-size: 9.5px; white-space: nowrap; page-break-inside: avoid; }
+  .by .rule { border-top: 1px dashed #ccc; margin-bottom: 4px; }
+  .by b { color: #444; font-weight: 600; }
+  .by a { color: inherit; text-decoration: none; }
 
   .bar { position: sticky; top: 0; z-index: 5; display: flex; gap: 8px; justify-content: center; padding: 10px; background: #111827; }
   .bar button, .bar a { font: 600 13px "Segoe UI", Arial, sans-serif; padding: 8px 14px; border-radius: 6px; border: 0; cursor: pointer; text-decoration: none; color: #fff; background: #374151; }
@@ -136,7 +141,10 @@ $shareInfo = [
   @media print {
     body { background: #fff; }
     .bar { display: none; }
-    .sheet { width: auto; min-height: 0; margin: 0; padding: 0; box-shadow: none; }
+    .sheet { width: auto; min-height: 0; margin: 0; padding: 0 0 14mm; box-shadow: none; }
+    /* developer credit pinned to the very bottom of the printed page */
+    .by { position: fixed; left: 0; right: 0; bottom: 0; margin: 0; padding: 0; font-size: 9px; color: #555; }
+    .by .rule { display: none; }
   }
 </style>
 </head>
@@ -222,6 +230,12 @@ $shareInfo = [
   <div class="foot">
     <div class="thanks"><span class="urdu"><?= $h($biz['thanks_ur']) ?></span><small>Served by <?= $h($cashier) ?></small></div>
     <div class="sign">Signature</div>
+  </div>
+
+  <div class="by">
+    <div class="rule"></div>
+    Software Designed &amp; Developed by <b>Muhammad Azeem Khalid</b> &middot;
+    <a href="https://wa.me/923244659501" target="_blank" rel="noopener"><b>+92 324 4659501</b></a>
   </div>
 </div>
 
