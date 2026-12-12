@@ -1,42 +1,69 @@
 <?php
-require_once'../inc.func.php';
-$sWhere="";$whereArray=array();
-	if(!empty($_POST['df']))
-	{
-		$df=$_POST['df'];
-		$whereArray[]="STR_TO_DATE(purchase_date, '%d-%m-%Y') BETWEEN  STR_TO_DATE('$df', '%d-%m-%Y') AND STR_TO_DATE('$df', '%d-%m-%Y ')";
-		$sWhere = implode(" AND ", $whereArray);
-	}
-	else
-	{
-		$sWhere="1";
-	}
-$result=$cm->selectData("purchase_invoice", "{$sWhere} ORDER BY p_id DESC LIMIT 30");
-$data=""; $st=0; $count=1;
-while($row=$result->fetch_assoc())
-{
-	$data.='
-			<tr id="'.$row['p_id'].'">
-				<td>'.$count++.'</td>
-				<td>'.$row['purchase_date'].'</td>
-				<td>'.$cm->u_value("trans_acc", "trans_acc_name", "trans_acc_id=".$row['vendor_id']."").'</td>
-				<td>'.$cm->show_bal_format($row['net_total']).'</td>
-				<td width="15%">
-					<a class="btn btn-app" target="_blank" href="print_purInv?invId='.$row['p_id'].'"><i class="fa fa-print"></i></a>
-					<a class="btn btn-app" href="javascript:void(0)" onClick="purchase_invoice_view('.$row['p_id'].')">
-					<i class="fa fa-eye"></i></a>
-					<a  class="btn btn-app" href="edit_pi?id='.$row['p_id'].'"><i class="fa fa-edit"></i></a>
-					<a  class="btn btn-app" href="javascript:void(0)" onclick="del_rec(\''.$row['p_id'].'\', \'purInv\'
-					,\'\')"><i class="fa fa-remove"></i></a>
-				</td>
-			</tr>
-		';
-		$st+=$row['net_total'];
+/**
+ * Server-side DataTables list for purchase invoices (purchaseList).
+ * POST: DataTables params + df (single purchase date, dd-mm-yyyy).
+ * Search box: invoice number or vendor name. Also returns sumTotal: net total of all matching invoices.
+ */
+require_once '../inc.func.php';
+require_once '../php_classes/DataTableHelper.php';
+if (session_status() === PHP_SESSION_NONE) session_start();
+
+$dt = dt_request([
+    0 => 'p.p_id',
+    1 => "STR_TO_DATE(p.purchase_date, '%d-%m-%Y')",
+    2 => 't.trans_acc_name',
+    3 => 'p.net_total',
+], 'p.p_id DESC');
+
+if (empty($_SESSION['sessionId'])) {
+    http_response_code(401);
+    dt_output($dt, 0, 0, [], 'Your session has expired. Please log in again.');
 }
-      $data.='<tr>
-	  			<td colspan="3" align="right"><strong>Total Amount</strong></td>
-				<td colspan="2"><strong>'.$cm->show_bal_format($st).'</strong></td>
-				
-	  		</tr>';
-echo $data;
-?>
+
+$db   = $cm->db();
+$h    = function ($v) { return htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8'); };
+$from = ' FROM purchase_invoice p LEFT JOIN trans_acc t ON t.trans_acc_id = p.vendor_id';
+
+$where = []; $types = ''; $params = [];
+$df = isset($_POST['df']) ? trim($_POST['df']) : '';
+if ($df !== '') {
+    $where[] = "STR_TO_DATE(p.purchase_date, '%d-%m-%Y') = STR_TO_DATE(?, '%d-%m-%Y')";
+    $types .= 's'; $params[] = $df;
+}
+$baseSql = $where ? ' WHERE ' . implode(' AND ', $where) : '';
+$total   = dt_scalar($db, 'SELECT COUNT(*) FROM purchase_invoice p' . $baseSql, $types, $params);
+
+if ($dt['search'] !== '') {
+    $like = dt_like($dt['search']);
+    if (ctype_digit($dt['search'])) {
+        $where[] = '(p.p_id = ? OR t.trans_acc_name LIKE ?)';
+        $types .= 'is'; array_push($params, (int) $dt['search'], $like);
+    } else {
+        $where[] = 't.trans_acc_name LIKE ?';
+        $types .= 's'; $params[] = $like;
+    }
+}
+$whereSql = $where ? ' WHERE ' . implode(' AND ', $where) : '';
+$agg      = dt_query($db, 'SELECT COUNT(*), COALESCE(SUM(p.net_total), 0)' . $from . $whereSql, $types, $params)->fetch_row();
+$filtered = (int) $agg[0];
+
+$sql = 'SELECT p.p_id, p.purchase_date, p.net_total, t.trans_acc_name' . $from . $whereSql
+     . ' ORDER BY ' . $dt['order'] . ', p.p_id DESC LIMIT ?, ?';
+$res = dt_query($db, $sql, $types . 'ii', array_merge($params, [$dt['start'], $dt['length']]));
+
+$data = [];
+while ($row = $res->fetch_assoc()) {
+    $id = (int) $row['p_id'];
+    $data[] = [
+        'DT_RowId' => (string) $id, // del_rec() finds the row by this id
+        $id,
+        $h($row['purchase_date']),
+        $h($row['trans_acc_name']),
+        $h($cm->show_bal_format($row['net_total'])),
+        '<a class="btn btn-app" target="_blank" title="Print" href="print_purInv?invId=' . $id . '"><i class="fa fa-print"></i></a>'
+      . '<a class="btn btn-app" href="javascript:void(0)" title="View" onClick="purchase_invoice_view(' . $id . ')"><i class="fa fa-eye"></i></a>'
+      . '<a class="btn btn-app" title="Edit" href="edit_pi?id=' . $id . '"><i class="fa fa-edit"></i></a>'
+      . '<a class="btn btn-app" href="javascript:void(0)" title="Delete" onclick="del_rec(\'' . $id . '\', \'purInv\',\'\')"><i class="fa fa-remove"></i></a>',
+    ];
+}
+dt_output($dt, $total, $filtered, $data, null, ['sumTotal' => $cm->show_bal_format($agg[1])]);

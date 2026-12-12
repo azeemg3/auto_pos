@@ -17,7 +17,7 @@ $cm->get_header("");
 <script>
   document.title='Stock List';
 </script>
-<body onLoad="call_ajax('ajax_call/get_stockList','form', 'get_stockList')">
+<body>
 <?php echo $cm->loader();
 $opening_qty=$cm->u_total("opening_stock","qty","1");
 $purchased_qty=$cm->u_total("stock_details","qty","pi_id!=''");
@@ -33,30 +33,9 @@ $total=$rem_qty*$avg_price;
   <div class="panel-body">
    <div class="clearfix"></div>
    <div class="table-responsive">
-    <form id="form">
-    <div class="col-md-2">
-      <div class="form-group">
-        <select class="form-control form-control-sm" name="per_page">
-          <?php $cm->show_rec() ?>
-        </select>
-      </div>
-    </div>
-    <div class="col-md-3">
-      <div class="form-group">
-        <input type="text" name="ser_product" placeholder="Type product Name" class="form-control">
-      </div>
-    </div>
-    <div class="col-md-1">
-      <div class="form-grroup">
-        <button type="button" onclick="call_ajax('ajax_call/get_stockList','form', 'get_stockList')" class="btn btn-primary"><i class="fa fa-search"></i></button>
-      </div>
-    </div>
-    </form>
-  <table class="table table-bordered table-striped">
+  <h4 class="text-center">Total Stock Value is: <?=number_format($total, 2)?></h4>
+  <table class="table table-bordered table-striped" id="stockTable" style="width:100%">
     <thead>
-      <tr>
-        <th colspan="5" class="text-center">Total Stock Value is:<?=$total?></th>
-      </tr>
       <tr style="background:#cdcccc; box-shadow:0px 0 1px #777 inset; font-size:12px;">
         <th>#</th>
         <th>Product Name</th>
@@ -65,7 +44,7 @@ $total=$rem_qty*$avg_price;
         <th>Stock Value</th>
       </tr>
     </thead>
-    <tbody class="get_stockList"></tbody>
+    <tbody></tbody>
     </table>
   </div>
 </div>
@@ -94,3 +73,10 @@ $total=$rem_qty*$avg_price;
  <?php 
 $cm->get_footer("");
 ?>
+<script>
+// Server-side paged stock list (DataTables). Search box: product name.
+window.stockTable = initServerTable('#stockTable', 'ajax_call/get_stockList', {
+  columns: [{ orderable: false, searchable: false }, null, { orderable: false, searchable: false }, { className: 'text-right' }, { className: 'text-right' }],
+  language: { searchPlaceholder: 'Product name', emptyTable: 'No stock yet', zeroRecords: 'No matching products found' }
+});
+</script>

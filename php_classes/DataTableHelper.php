@@ -50,7 +50,7 @@ function dt_scalar(mysqli $db, $sql, $types = '', array $params = [])
 }
 
 /** Send the DataTables JSON reply and stop. */
-function dt_output(array $dt, $total, $filtered, array $data, $error = null)
+function dt_output(array $dt, $total, $filtered, array $data, $error = null, array $extra = [])
 {
     header('Content-Type: application/json; charset=utf-8');
     $out = [
@@ -60,7 +60,8 @@ function dt_output(array $dt, $total, $filtered, array $data, $error = null)
         'data'            => $data,
     ];
     if ($error !== null) $out['error'] = $error;
-    echo json_encode($out);
+    $out += $extra; // page-specific extras, e.g. a footer total
+    echo json_encode($out, defined('JSON_INVALID_UTF8_SUBSTITUTE') ? JSON_INVALID_UTF8_SUBSTITUTE : 0);
     exit;
 }
 

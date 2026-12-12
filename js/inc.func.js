@@ -47,6 +47,33 @@ function notify(title, type, message, ms)
 	return el;
 }
 
+/**
+ * Server-side DataTables list with the app's defaults.
+ *   initServerTable('#invTable', 'ajax_call/get_invList', {columns: [...], extraData: function (d) {...}})
+ * extraData adds page filters to each request; other options go straight to DataTable().
+ */
+function initServerTable(selector, url, opts)
+{
+	opts = opts || {};
+	var extra = opts.extraData; delete opts.extraData;
+	$.fn.dataTable.ext.errMode = 'none';
+	return $(selector).on('error.dt', function (e, s) {
+		var x = s.jqXHR || {};
+		if (x.status === 401) { window.location = 'login'; return; }
+		if (typeof notify === 'function') notify('Could not load the list', 'error', (x.responseJSON && x.responseJSON.error) || 'Please refresh the page and try again.');
+	}).DataTable($.extend(true, {
+		serverSide: true, processing: true, searchDelay: 400,
+		pageLength: 25, lengthMenu: [10, 25, 50, 100], order: [],
+		ajax: { url: url, type: 'POST', data: function (d) { if (extra) extra(d); } },
+		language: { processing: '<i class="fa fa-spinner fa-spin"></i> Loading…', lengthMenu: 'Show _MENU_' }
+	}, opts));
+}
+/** Refetch a server-side table, staying on the current page. */
+function reloadServerTable(selector)
+{
+	if ($.fn.dataTable && $.fn.dataTable.isDataTable(selector)) $(selector).DataTable().ajax.reload(null, false);
+}
+
 function call_ajax(url, form, callDiv)
 {
 	path=url;
@@ -68,6 +95,7 @@ function call_ajax(url, form, callDiv)
 	});
 }
 $("table").on("click", 'ul li', function(){
+	if ($(this).attr("p") === undefined) return; // not the old pager (e.g. a DataTables pager)
 	page=$(this).attr("p");
 	if(path!=""){
 	$("#loader").show();
@@ -500,7 +528,7 @@ function add_new_brands()
 			{
 				$("#succ").show();
 				$("#error").hide();
-				$(".get_brands").html(rec[1]);
+				reloadServerTable("#brandTable");
 				document.getElementById("form").reset();
 			}
 			if(rec[0]==1062)
@@ -653,7 +681,7 @@ function add_opning_stock(formData)
 			if(rec[0]==1)
 			{
 				alert('Operation Successfully');
-				$(".get_stock_det").html(rec[1]);
+				reloadServerTable("#osTable");
 				document.getElementById(formData).reset();
 				$("#opening_stock").modal('hide');
 			}
@@ -988,7 +1016,9 @@ function del_rec(recId, type, path)
 			success: function (r)
 			{
 				if (r && r.ok) {
-					if (row) $(row).fadeOut(250, function () { $(this).remove(); });
+					var $dt = row ? $(row).closest('table.dataTable') : $();
+					if ($dt.length) $dt.DataTable().ajax.reload(null, false); // server-side list: refetch the page
+					else if (row) $(row).fadeOut(250, function () { $(this).remove(); });
 					notify('Deleted', 'success', r.msg);
 				} else {
 					notify('Could not delete', 'error', (r && r.msg) || 'Please try again.');

@@ -15,9 +15,9 @@ $cm->get_header("");
 }
 </style>
 <script>
-document.title='Transaction A/C';
+document.title='Brands';
 </script>
-<body onLoad="call_ajax('ajax_call/brand_action','', 'get_brands')">
+<body>
   <!--============Modal add new barnds================-->
   <div class="modal fade" id="brand" role="dialog">
     <div class="modal-dialog">
@@ -82,7 +82,7 @@ document.title='Transaction A/C';
    </form>
    <div class="clearfix"></div>
    <div class="table-responsive">
-  <table class="table table-bordered table-striped">
+  <table class="table table-bordered table-striped" id="brandTable" style="width:100%">
     <thead>
       <tr style="background:#cdcccc; box-shadow:0px 0 1px #777 inset; font-size:12px;">
       	<th width="10%">#</th>
@@ -90,7 +90,7 @@ document.title='Transaction A/C';
         <th width="10%">Action</th>
       </tr>
     </thead>
-    <tbody class="get_brands"></tbody>
+    <tbody></tbody>
     </table>
   </div>
 </div>
@@ -119,3 +119,10 @@ document.title='Transaction A/C';
  <?php 
 $cm->get_footer("");
 ?>
+<script>
+// Server-side paged brand list (DataTables).
+window.brandTable = initServerTable('#brandTable', 'ajax_call/brand_list', {
+  columns: [{ orderable: false, searchable: false }, null, { orderable: false, searchable: false }],
+  language: { searchPlaceholder: 'Brand name', emptyTable: 'No brands yet', zeroRecords: 'No matching brands found' }
+});
+</script>

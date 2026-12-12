@@ -16,19 +16,6 @@ if(isset($_POST) && !empty($_POST['brand_name']))
 		$query=$cm->update_array("brands",$data, "brand_id=".$id."");
 	}
 }
-$fd=""; $count=1;
-$result=$cm->selectData("brands", "1 ORDER BY brand_id DESC");
-while($row=$result->fetch_assoc())
-{
-	$fd.='<tr>
-			<td>'.$count++.'</td>
-			<td>'.$row['brand_name'].'</td>
-			<td><a class="btn btn-default btn-sm" onclick="edit_brnads('.$row['brand_id'].')">
-				<span class="glyphicon glyphicon-edit"></span>
-				</a>
-			</td>
-		  </tr>
-		';
-}
-echo $query,"~",$fd;
+// The list is loaded by brand_list.php (DataTables); the page reloads it after a save.
+echo $query,"~";
 ?>

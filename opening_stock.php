@@ -17,7 +17,7 @@ $cm->get_header("");
 <script>
 document.title='Opening Stock';
 </script>
-<body onLoad="call_ajax('ajax_call/os_action','', 'get_stock_det')">
+<body>
 <!--============Modal add new barnds================-->
   <div class="modal fade" id="opening_stock" role="dialog">
     <div class="modal-dialog">
@@ -117,7 +117,7 @@ document.title='Opening Stock';
          <div class="col-md-3">
             <div class="form-group">
              <select class="form-control input-sm select2" name="ser_product" 
-             onChange="call_ajax('ajax_call/os_action','serchForm', 'get_stock_det')">
+             onChange="reloadServerTable('#osTable')">
               <option value="">Search Product</option>
                <?php echo $cm->all_products() ?>
              </select>
@@ -127,7 +127,7 @@ document.title='Opening Stock';
    </form>
    <div class="clearfix"></div>
    <div class="table-responsive">
-  <table class="table table-bordered table-striped">
+  <table class="table table-bordered table-striped" id="osTable" style="width:100%">
     <thead>
       <tr style="background:#cdcccc; box-shadow:0px 0 1px #777 inset; font-size:12px;">
       	<th>#</th>
@@ -137,7 +137,7 @@ document.title='Opening Stock';
         <th>Action</th>
       </tr>
     </thead>
-    <tbody class="get_stock_det"></tbody>
+    <tbody></tbody>
     </table>
   </div>
 </div>
@@ -159,3 +159,11 @@ document.title='Opening Stock';
  <?php 
 $cm->get_footer("");
 ?>
+<script>
+// Server-side paged opening stock list (DataTables). The product dropdown above filters it.
+window.osTable = initServerTable('#osTable', 'ajax_call/os_list', {
+  extraData: function (d) { d.ser_product = $('#serchForm [name=ser_product]').val() || ''; },
+  columns: [{ orderable: false, searchable: false }, null, { className: 'text-right' }, { className: 'text-right' }, { orderable: false, searchable: false }],
+  language: { searchPlaceholder: 'Product name', emptyTable: 'No opening stock yet', zeroRecords: 'No matching products found' }
+});
+</script>

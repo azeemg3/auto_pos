@@ -15,9 +15,9 @@ $cm->get_header("");
 }
 </style>
 <script>
-document.title='Invoices List';
+document.title='Purchase List';
 </script>
-<body onLoad="call_ajax('ajax_call/get_purchaseList','', 'get_purchaseList')">
+<body>
 <?php echo $cm->loader() ?>
 <?php require_once'modals/purchase_invoice_view.php'; ?>
 <div class="content-wrapper" id="loadpage">
@@ -34,13 +34,13 @@ document.title='Invoices List';
         <div class="col-md-1">
         <div class="form-group">
          <button type="button" class="btn btn-sm btn-primary" 
-         onClick="call_ajax('ajax_call/get_purchaseList','serchForm', 'get_purchaseList')"><i class="fa fa-search"></i> Search</button>
+         onClick="reloadServerTable('#purTable')"><i class="fa fa-search"></i> Search</button>
         </div>
    		</div>
    </form>
    <div class="clearfix"></div>
    <div class="table-responsive">
-  <table class="table table-bordered table-striped">
+  <table class="table table-bordered table-striped" id="purTable" style="width:100%">
     <thead>
       <tr style="background:#cdcccc; box-shadow:0px 0 1px #777 inset; font-size:12px;">
       	<th>#</th>
@@ -50,7 +50,13 @@ document.title='Invoices List';
         <th>Action</th>
       </tr>
     </thead>
-    <tbody class="get_purchaseList"></tbody>
+    <tbody></tbody>
+    <tfoot>
+      <tr>
+        <td colspan="3" align="right"><strong>Total Amount</strong></td>
+        <td colspan="2"><strong class="pur-sum">0.00</strong></td>
+      </tr>
+    </tfoot>
     </table>
   </div>
 </div>
@@ -72,3 +78,13 @@ document.title='Invoices List';
  <?php 
 $cm->get_footer("");
 ?>
+<script>
+// Server-side paged purchase list (DataTables). Footer shows the total of all matching invoices.
+window.purTable = initServerTable('#purTable', 'ajax_call/get_purchaseList', {
+  extraData: function (d) { d.df = $('#serchForm [name=df]').val() || ''; },
+  columns: [null, null, null, { className: 'text-right' }, { orderable: false, searchable: false, width: '15%' }],
+  language: { searchPlaceholder: 'Invoice no or vendor', emptyTable: 'No purchases yet', zeroRecords: 'No matching purchases found' }
+});
+$('#purTable').on('xhr.dt', function (e, s, json) { if (json) $('#purTable .pur-sum').text(json.sumTotal || '0.00'); });
+$('#serchForm').on('submit', function (e) { e.preventDefault(); purTable.ajax.reload(); });
+</script>

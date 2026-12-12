@@ -1,14 +1,14 @@
-<?php 
+<?php
 require_once'inc.func.php';
 $cm->get_header("")
 ?>
-<body onLoad="call_ajax('ajax_call/get_userList', 'form', 'get_userList')">
+<body>
 <div class="content-wrapper" id="loadpage">
 <?php $cm->page_header(); ?>
 <div class="panel panel-default">
   <div class="panel-body">
   <div class="table-responsive">
-  <table class="table table-bordered table-striped">
+  <table class="table table-bordered table-striped" id="userTable" style="width:100%">
     <thead>
       <tr style="background:#cdcccc; box-shadow:0px 0 1px #777 inset;">
             	<th>#</th>
@@ -21,12 +21,7 @@ $cm->get_header("")
                 <th>Action</th>
             </tr>
     </thead>
-    <tr>
-    	<td class="load" align="center" colspan="10"></td>
-    </tr>
-    <tbody class="get_userList">
-    	
-    </tbody>
+    <tbody></tbody>
     </table>
   </div>
 </div>
@@ -35,6 +30,13 @@ $cm->get_header("")
     <!--panel-body-->
 </div>
 <!-- container-->
-<?php 
+<?php
 $cm->get_footer("")
 ?>
+<script>
+// Server-side paged user list (DataTables). Search box: name, account name, phone or email.
+window.userTable = initServerTable('#userTable', 'ajax_call/get_userList', {
+  columns: [{ orderable: false, searchable: false }, null, null, null, null, null, null, { orderable: false, searchable: false }],
+  language: { searchPlaceholder: 'Name, phone or email', emptyTable: 'No users yet', zeroRecords: 'No matching users found' }
+});
+</script>

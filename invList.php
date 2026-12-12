@@ -17,7 +17,7 @@ $cm->get_header("");
 <script>
 document.title='Invoices List';
 </script>
-<body onLoad="call_ajax('ajax_call/get_invList','', 'get_invList')">
+<body>
 <?php require_once'modals/sale_invoice_view.php'; ?>
 <div class="content-wrapper" id="loadpage">
 <section class="content">
@@ -31,20 +31,14 @@ document.title='Invoices List';
         </div>
      </div>
      <!--col-md-2-->
-     <div class="col-md-2">
-     	<div class="form-group">
-        	<input type="text" name="inv_no" class="form-control input-sm" placeholder="Invoice Number">
-        </div>
-     </div>
-     <!--col-md-2-->
      <div class="col-md-1">
-      <button type="button" class="btn btn-sm btn-primary" onClick="call_ajax('ajax_call/get_invList','serchForm', 'get_invList')">
+      <button type="button" class="btn btn-sm btn-primary" onClick="reloadServerTable('#invTable')">
       <i class="fa fa-search"></i> Search</button>
      </div>
    </form>
    <div class="clearfix"></div>
    <div class="table-responsive">
-  <table class="table table-bordered table-striped">
+  <table class="table table-bordered table-striped" id="invTable" style="width:100%">
     <thead>
       <tr style="background:#cdcccc; box-shadow:0px 0 1px #777 inset; font-size:12px;">
       	<th>Invoice No</th>
@@ -54,7 +48,7 @@ document.title='Invoices List';
         <th>Action</th>
       </tr>
     </thead>
-    <tbody class="get_invList"></tbody>
+    <tbody></tbody>
     </table>
   </div>
 </div>
@@ -76,3 +70,12 @@ document.title='Invoices List';
  <?php 
 $cm->get_footer("");
 ?>
+<script>
+// Server-side paged invoice list (DataTables). Search box: invoice number or client name.
+window.invTable = initServerTable('#invTable', 'ajax_call/get_invList', {
+  extraData: function (d) { d.df = $('#serchForm [name=df]').val() || ''; },
+  columns: [null, null, null, { className: 'text-right' }, { orderable: false, searchable: false, width: '15%' }],
+  language: { searchPlaceholder: 'Invoice no or client', emptyTable: 'No invoices yet', zeroRecords: 'No matching invoices found' }
+});
+$('#serchForm').on('submit', function (e) { e.preventDefault(); invTable.ajax.reload(); });
+</script>
