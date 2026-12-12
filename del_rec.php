@@ -35,11 +35,20 @@ $run = function ($sql, $types, ...$args) use ($db) {
 	return $st->affected_rows;
 };
 
+// Lease plan that owns a sale invoice / voucher (managed from the Leasing pages). Null when none or before the leasing migration.
+$leaseOf = function ($sql, $types, ...$args) use ($one) {
+	try { $r = $one($sql, $types, ...$args); return $r ? 'L-' . str_pad($r[0], 4, '0', STR_PAD_LEFT) : null; }
+	catch (Throwable $e) { return null; }
+};
+
 try {
 	$db->begin_transaction();
 	switch ($type) {
 		case 'saleInv':
 		case 'purInv':
+			if ($type === 'saleInv' && ($plan = $leaseOf("SELECT plan_id FROM lease_plans WHERE s_id = ? AND status <> 'cancelled'", 'i', $id))) {
+				$db->rollback(); reply(false, "This invoice belongs to installment plan $plan. Cancel it from Leasing › Lease Plans instead.", 409);
+			}
 			$sale  = $type === 'saleInv';
 			$table = $sale ? 'sale_invoice' : 'purchase_invoice';
 			$pk    = $sale ? 's_id' : 'p_id';
@@ -53,6 +62,9 @@ try {
 			break;
 
 		case 'trans':
+			$plan = $leaseOf("SELECT plan_id FROM lease_plans WHERE status <> 'cancelled' AND (trans_code = ? OR advance_trans_code = ?
+			                  OR plan_id IN (SELECT plan_id FROM lease_payments WHERE status = 'ok' AND trans_code = ?)) LIMIT 1", 'iii', $id, $id, $id);
+			if ($plan) { $db->rollback(); reply(false, "This voucher belongs to installment plan $plan. Cancel the payment from the plan page instead.", 409); }
 			if (!$run("UPDATE trans SET status = 'cancel' WHERE trans_code = ? AND status <> 'cancel'", 's', $id)) {
 				$db->rollback(); reply(false, 'This transaction was not found or is already cancelled.', 404);
 			}

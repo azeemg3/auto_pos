@@ -365,6 +365,11 @@ class crm {
                     ['New Sale Invoice', 'sale_invoice', 'fa-plus-circle'],
                     ['Sale Invoices', 'invList', 'fa-file-text-o', ['edit_si']],
                 ]],
+                ['label' => 'Leasing', 'icon' => 'fa-calendar-check-o', 'color' => '#14b8a6', 'items' => [
+                    ['New Lease Plan', 'lease_new', 'fa-plus-circle'],
+                    ['Lease Plans', 'lease_list', 'fa-list-alt', ['lease_view']],
+                    ['Due Installments', 'lease_due', 'fa-bell-o'],
+                ]],
                 ['label' => 'Purchase Management', 'icon' => 'fa-truck', 'color' => '#f59e0b', 'items' => [
                     ['New Purchase Invoice', 'purchase', 'fa-plus-circle'],
                     ['Purchase Invoices', 'purchaseList', 'fa-file-text-o', ['edit_pi']],
@@ -496,6 +501,10 @@ class crm {
             'sale_invoice'     => ['New Sale Invoice', 'Create an invoice for a customer'],
             'invList'          => ['Sale Invoices', 'Search, view and print sale invoices'],
             'edit_si'          => ['Edit Sale Invoice', 'Update items, rates and payment on an invoice'],
+            'lease_new'        => ['New Lease Plan', 'Sell a product on monthly installments'],
+            'lease_list'       => ['Lease Plans', 'All installment plans, payments and balances'],
+            'lease_view'       => ['Lease Plan', 'Schedule, payments and customer details'],
+            'lease_due'        => ['Due Installments', 'Overdue and upcoming installments to collect'],
             'purchase'         => ['New Purchase Invoice', 'Record stock bought from a vendor'],
             'purchaseList'     => ['Purchase Invoices', 'Search, view and print purchase invoices'],
             'edit_pi'          => ['Edit Purchase Invoice', 'Update items, rates and payment on a purchase'],
@@ -1177,7 +1186,7 @@ class crm {
 	public function cashBank_acc($accId="")
 	{
 		$list="";
-		$result=$this->selectData("trans_acc", "status='active' AND trans_acc_type='Cash' OR trans_acc_type='Bank'");
+		$result=$this->selectData("trans_acc", "status='active' AND (trans_acc_type='Cash' OR trans_acc_type='Bank')");
 		while($row=$result->fetch_assoc())
 		{
 			$list.='<option '.(($accId==$row['trans_acc_id'])?'selected':'').' value="'.$row['trans_acc_id'].'">

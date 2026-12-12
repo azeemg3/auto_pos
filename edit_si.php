@@ -7,6 +7,20 @@ if(isset($_GET['id']) && !empty($_GET['id']))
 	$id=$_GET['id'];
 	$result=$cm->selectData("sale_invoice", "s_id=".$id."");
 	$row=$result->fetch_assoc();
+	// Invoices made by an installment plan are managed from the plan, not edited here.
+	$leasePlan = null;
+	try {
+		$lr = $cm->db()->query("SELECT plan_id FROM lease_plans WHERE s_id=" . (int) $id . " AND status <> 'cancelled' LIMIT 1");
+		if ($lr && ($l = $lr->fetch_row())) $leasePlan = (int) $l[0];
+	} catch (Throwable $e) { $leasePlan = null; }
+	if ($leasePlan) {
+		echo '<div class="content-wrapper"><section class="content"><div class="callout callout-warning" style="margin-top:20px">'
+		   . '<h4><i class="fa fa-calendar-check-o"></i> This invoice belongs to an installment plan</h4>'
+		   . '<p>It was created by plan L-' . str_pad($leasePlan, 4, '0', STR_PAD_LEFT) . ' and cannot be edited here. Manage payments or cancel the plan from the plan page.</p>'
+		   . '<a class="btn btn-default" href="lease_view?id=' . $leasePlan . '">Open the plan</a></div></section></div>';
+		$cm->get_footer("");
+		exit;
+	}
 }
 ?>
 <style type="text/css">
