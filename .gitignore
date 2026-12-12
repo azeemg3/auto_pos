@@ -28,3 +28,4 @@
 /config/database.local.php
 /config/database.production.php
 /config/share_secret.php
+/config/database.branch.*.php

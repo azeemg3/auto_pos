@@ -6,9 +6,13 @@ class crm {
         // DB credentials live in git-ignored files so local and live never conflict:
         //   config/database.local.php      -> used if present (local machine)
         //   config/database.production.php -> used otherwise (live server)
-        $localCfg = __DIR__ . '/config/database.local.php';
-        $prodCfg  = __DIR__ . '/config/database.production.php';
-        if (is_file($localCfg)) {
+        //   config/database.branch.<git-branch>.php -> overrides both while that git branch is checked out
+        $localCfg  = __DIR__ . '/config/database.local.php';
+        $prodCfg   = __DIR__ . '/config/database.production.php';
+        $branchCfg = self::branch_db_config();
+        if ($branchCfg !== null) {
+            $cfg = require $branchCfg;
+        } elseif (is_file($localCfg)) {
             $cfg = require $localCfg;
         } elseif (is_file($prodCfg)) {
             $cfg = require $prodCfg;
@@ -25,6 +29,20 @@ class crm {
         $conn->set_charset(isset($cfg['charset']) ? $cfg['charset'] : "utf8");
         return $conn;
         //$conn->close();
+    }
+
+    /** Path of config/database.branch.<current git branch>.php if that file exists, else null. */
+    private static function branch_db_config() {
+        static $path = false;
+        if ($path !== false) return $path;
+        $path = null;
+        $head = @file_get_contents(__DIR__ . '/.git/HEAD');
+        if ($head && preg_match('#^ref: refs/heads/(.+)$#m', trim($head), $m)) {
+            $branch = preg_replace('/[^A-Za-z0-9._-]/', '_', $m[1]);
+            $f = __DIR__ . '/config/database.branch.' . $branch . '.php';
+            if (is_file($f)) $path = $f;
+        }
+        return $path;
     }
 
     /** Business details from config/business.php (name, address, logo, payment...). */
