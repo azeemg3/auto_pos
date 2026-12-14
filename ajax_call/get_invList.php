@@ -28,7 +28,7 @@ set_exception_handler(function ($e) use ($dt) {
     dt_output($dt, 0, 0, [], 'Could not load invoices: ' . $e->getMessage());
 });
 // sale_return comes from migrations/2026_12_12_sale_returns.sql; until it is run, list invoices without returns.
-$hasReturns = (bool) $db->query("SHOW TABLES LIKE 'sale_return'")->num_rows;
+$hasReturns = $cm->has_sale_returns();
 $h    = function ($v) { return htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8'); };
 $from = ' FROM sale_invoice s LEFT JOIN trans_acc t ON t.trans_acc_id = s.client_id';
 

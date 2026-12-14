@@ -13,9 +13,21 @@ $cm->get_header("../");
     -webkit-user-select: none;
     border-radius: 0px;
 }
+/* Print: report heading + table only */
+.pl-print-head { display: none; }
+@media print {
+  #serchForm, .content-header, .page-header, .ph { display: none !important; }
+  .pl-print-head { display: block; text-align: center; margin-bottom: 12px; }
+  .pl-print-head h2 { margin: 0; font-size: 20px; }
+  .pl-print-head h3 { margin: 4px 0 0; font-size: 15px; }
+  .pl-print-head p { margin: 4px 0 0; color: #555; }
+  table { font-size: 12px; }
+  thead tr { background: #e5e5e5 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  tbody tr:last-child td { font-weight: 700; border-top: 2px solid #000 !important; }
+}
 </style>
 <script>
-document.title='Invoices List';
+document.title='Profit & Loss';
 </script>
 <body onLoad="call_ajax('ajax_call/get_profit_loss','', 'get_profit_loss')">
 <div class="content-wrapper" id="loadpage">
@@ -46,11 +58,16 @@ document.title='Invoices List';
    </div> 
    <div class="col-md-1">
     <div class="form-group">
-     <button type="button" class="btn btn-sm btn-default"><i class="fa fa-print"></i> Print</button>
+     <button type="button" class="btn btn-sm btn-default" onClick="printProfitLoss()"><i class="fa fa-print"></i> Print</button>
     </div>
    </div>   
   </form>
    <div class="clearfix"></div>
+   <div class="pl-print-head">
+     <h2><?php $biz = $cm->biz(); echo htmlspecialchars($biz['name']); ?></h2>
+     <h3>Profit &amp; Loss Report</h3>
+     <p id="plPeriod"></p>
+   </div>
    <div class="table-responsive">
   <table class="table table-bordered table-striped">
     <thead>
@@ -84,3 +101,12 @@ document.title='Invoices List';
  <?php 
 $cm->get_footer("../");
 ?>
+<script>
+// Print the report shown on screen (search form hidden, heading with the period added by the print CSS above).
+function printProfitLoss() {
+  var df = $('#serchForm [name=df]').val(), dt = $('#serchForm [name=dt]').val();
+  $('#plPeriod').text(df && dt ? 'From ' + df + ' to ' + dt : 'Today: <?php echo $cm->today(); ?>');
+  if (!$.trim($('.get_profit_loss').text())) { notify('Nothing to print yet', 'warning', 'Search a date range first.'); return; }
+  window.print();
+}
+</script>

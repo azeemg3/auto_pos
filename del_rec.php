@@ -50,7 +50,7 @@ try {
 			$run("DELETE FROM stock_details WHERE $fk = ?", 'i', $id);
 			$run("DELETE FROM $table WHERE $pk = ?", 'i', $id);
 			$msg = ($sale ? 'Sale' : 'Purchase') . " invoice #$id deleted. Its stock and ledger entries were reversed.";
-			if ($sale) {
+			if ($sale && $cm->has_sale_returns()) {
 				// Returns against this invoice go with it: their stock and ledger entries are reversed too.
 				$run("UPDATE trans t JOIN sale_return r ON r.trans_code = t.trans_code SET t.status = 'cancel' WHERE r.s_id = ?", 'i', $id);
 				$run("DELETE sd FROM stock_details sd JOIN sale_return r ON r.sr_id = sd.sr_id WHERE r.s_id = ? AND sd.type = 'r'", 'i', $id);

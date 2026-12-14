@@ -1289,6 +1289,30 @@ class crm {
 			return $list;
 		}
 	// calcualte the total gross profit gp=gross profit	
+	/**
+	 * True once migrations/2026_12_12_sale_returns.sql has been run on this database
+	 * (sale_return table + stock_details.sr_id). Code that reads returns checks this first,
+	 * so a server that has the new files but not the migration keeps working.
+	 */
+	public function has_sale_returns()
+	{
+		static $ok = null;
+		if ($ok === null) {
+			$db = $this->db();
+			$ok = (bool) $db->query("SHOW TABLES LIKE 'sale_return'")->num_rows
+			   && (bool) $db->query("SHOW COLUMNS FROM stock_details LIKE 'sr_id'")->num_rows;
+		}
+		return $ok;
+	}
+	/** LEFT JOIN "ret" (ret.s_id, ret.ret_value, ret.ret_cost) of sale returns per invoice, for sale_invoice si. */
+	public function sale_returns_join()
+	{
+		if (!$this->has_sale_returns()) return " LEFT JOIN (SELECT 0 s_id, 0 ret_value, 0 ret_cost) ret ON 1 = 0 ";
+		return " LEFT JOIN (SELECT r.s_id, SUM(r.net_total) ret_value,
+		                  (SELECT COALESCE(SUM(x.p_rate * x.qty), 0) FROM stock_details x JOIN sale_return y ON y.sr_id = x.sr_id
+		                   WHERE y.s_id = r.s_id AND x.type = 'r') ret_cost
+		           FROM sale_return r GROUP BY r.s_id) ret ON ret.s_id = si.s_id ";
+	}
 	public function gp($df, $dt)
 	{
 		$db = $this->db();
@@ -1306,10 +1330,7 @@ class crm {
 			COALESCE(MAX(ret.ret_cost), 0) as ret_cost
 		FROM sale_invoice si
 		LEFT JOIN stock_details sd ON si.s_id = sd.si_id AND sd.type = 's'
-		LEFT JOIN (SELECT r.s_id, SUM(r.net_total) ret_value,
-		                  (SELECT COALESCE(SUM(x.p_rate * x.qty), 0) FROM stock_details x JOIN sale_return y ON y.sr_id = x.sr_id
-		                   WHERE y.s_id = r.s_id AND x.type = 'r') ret_cost
-		           FROM sale_return r GROUP BY r.s_id) ret ON ret.s_id = si.s_id
+		{$this->sale_returns_join()}
 		WHERE STR_TO_DATE(si.sale_date, '%d-%m-%Y') BETWEEN STR_TO_DATE('$df', '%d-%m-%Y') AND STR_TO_DATE('$dt', '%d-%m-%Y')
 		GROUP BY si.s_id, si.net_total, si.bonus";
 		

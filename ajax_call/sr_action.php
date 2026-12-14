@@ -19,6 +19,8 @@ header('Content-Type: application/json; charset=utf-8');
 function out($d, $code = 200) { http_response_code($code); echo json_encode($d, JSON_UNESCAPED_UNICODE); exit; }
 if (empty($_SESSION['sessionId'])) out(['ok' => false, 'msg' => 'Your session has expired. Please log in again.'], 401);
 
+if (!$cm->has_sale_returns()) out(['ok' => false, 'msg' => 'Sale returns are not set up on this server yet. Ask your developer to run migrations/2026_12_12_sale_returns.sql on the database.'], 503);
+
 $uid = (int) $_SESSION['sessionId'];
 $db  = $cm->db();
 $db->set_charset('utf8mb4');
