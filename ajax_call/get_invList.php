@@ -47,7 +47,9 @@ if ($dt['search'] !== '') {
 $whereSql = $where ? ' WHERE ' . implode(' AND ', $where) : '';
 $filtered = $dt['search'] === '' ? $total : dt_scalar($db, 'SELECT COUNT(*)' . $from . $whereSql, $types, $params);
 
-$sql = 'SELECT s.s_id, s.sale_date, s.net_total, t.trans_acc_name' . $from . $whereSql
+$sql = 'SELECT s.s_id, s.sale_date, s.net_total, s.receive, t.trans_acc_name,'
+     . ' (SELECT SUM(r.net_total) FROM sale_return r WHERE r.s_id = s.s_id) returned,'
+     . ' (SELECT SUM(r.refund) FROM sale_return r WHERE r.s_id = s.s_id) refunded' . $from . $whereSql
      . ' ORDER BY ' . $dt['order'] . ', s.s_id DESC LIMIT ?, ?';
 $res = dt_query($db, $sql, $types . 'ii', array_merge($params, [$dt['start'], $dt['length']]));
 
@@ -59,12 +61,19 @@ while ($row = $res->fetch_assoc()) {
         $h($cm->serial($id)),
         $h($row['sale_date']),
         $h($row['trans_acc_name']),
-        $h($cm->show_bal_format($row['net_total'])),
-        '<a class="btn btn-app" target="_blank" title="A4 invoice" href="print_inv_a4?invId=' . $id . '"><i class="fa fa-print"></i></a>'
-      . '<a class="btn btn-app" target="_blank" title="Share on WhatsApp" style="color:#25d366" href="print_inv_a4?invId=' . $id . '&share=1"><i class="fa fa-whatsapp"></i></a>'
-      . '<a class="btn btn-app" href="javascript:void(0)" title="View" onClick="sale_invoice_view(' . $id . ')"><i class="fa fa-eye"></i></a>'
-      . '<a class="btn btn-app" title="Edit" href="edit_si?id=' . $id . '"><i class="fa fa-edit"></i></a>'
-      . '<a class="btn btn-app" href="javascript:void(0)" title="Delete" onclick="del_rec(\'' . $id . '\', \'saleInv\',\'\')"><i class="fa fa-remove"></i></a>',
+        $h($cm->show_bal_format($row['net_total']))
+          . ($row['returned'] > 0 ? '<br><small style="color:#c2410c;font-weight:600" title="Value of items returned on this invoice">Returned: ' . $h($cm->show_bal_format($row['returned'])) . '</small>' : ''),
+        $cm->action_menu([
+            // still owed = total - received - (returns - cash refunded on returns); same rule as ajax_call/receive_payment.php
+            ($row['net_total'] - $row['receive'] - ($row['returned'] - $row['refunded']) > 0.004
+                ? ['label' => 'Receive payment', 'icon' => 'fa-money', 'onclick' => "receive_payment($id)", 'color' => '#16a34a']
+                : null),
+            ['label' => 'Print invoice',     'icon' => 'fa-print',    'href' => "print_inv_a4?invId=$id", 'target' => '_blank'],
+            ['label' => 'Send on WhatsApp',  'icon' => 'fa-whatsapp', 'href' => "print_inv_a4?invId=$id&share=1", 'target' => '_blank', 'color' => '#25d366'],
+            ['label' => 'Edit invoice',      'icon' => 'fa-edit',     'href' => "edit_si?id=$id", 'divider' => true],
+            ['label' => 'Return items',      'icon' => 'fa-undo',     'href' => "sale_return?id=$id", 'color' => '#ea580c'],
+            ['label' => 'Delete invoice',    'icon' => 'fa-trash-o',  'onclick' => "del_rec('$id', 'saleInv', '')", 'danger' => true, 'divider' => true],
+        ]),
     ];
 }
 dt_output($dt, $total, $filtered, $data);

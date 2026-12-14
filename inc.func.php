@@ -345,7 +345,7 @@ class crm {
             'Operations' => [
                 ['label' => 'Sale Management', 'icon' => 'fa-shopping-cart', 'color' => '#22c55e', 'items' => [
                     ['New Sale Invoice', 'sale_invoice', 'fa-plus-circle'],
-                    ['Sale Invoices', 'invList', 'fa-file-text-o', ['edit_si']],
+                    ['Sale Invoices', 'invList', 'fa-file-text-o', ['edit_si', 'sale_return']],
                 ]],
                 ['label' => 'Purchase Management', 'icon' => 'fa-truck', 'color' => '#f59e0b', 'items' => [
                     ['New Purchase Invoice', 'purchase', 'fa-plus-circle'],
@@ -365,6 +365,11 @@ class crm {
                     ['Chart of Accounts', 'accounts/transacc', 'fa-sitemap'],
                     ['Transactions', 'accounts/transactions', 'fa-exchange', ['transaction_edit']],
                     ['Ledger', 'accounts/ledger', 'fa-book'],
+                ]],
+                ['label' => 'Vouchers', 'icon' => 'fa-ticket', 'color' => '#34d399', 'items' => [
+                    ['Receipt Voucher', 'accounts/receipt_voucher', 'fa-arrow-down'],
+                    ['Payment Voucher', 'accounts/payment_voucher', 'fa-arrow-up'],
+                    ['Journal Voucher', 'accounts/journal_voucher', 'fa-book'],
                 ]],
                 ['label' => 'Reports', 'icon' => 'fa-bar-chart', 'color' => '#f472b6', 'items' => [
                     ['Sales Report', 'reports/sale_rep', 'fa-line-chart'],
@@ -478,6 +483,7 @@ class crm {
             'sale_invoice'     => ['New Sale Invoice', 'Create an invoice for a customer'],
             'invList'          => ['Sale Invoices', 'Search, view and print sale invoices'],
             'edit_si'          => ['Edit Sale Invoice', 'Update items, rates and payment on an invoice'],
+            'sale_return'      => ['Sale Return', 'Take back items from an invoice: they go back into stock and the customer is credited'],
             'purchase'         => ['New Purchase Invoice', 'Record stock bought from a vendor'],
             'purchaseList'     => ['Purchase Invoices', 'Search, view and print purchase invoices'],
             'edit_pi'          => ['Edit Purchase Invoice', 'Update items, rates and payment on a purchase'],
@@ -489,6 +495,9 @@ class crm {
             'vendors'          => ['Vendors', 'Suppliers you buy from — add, search and edit vendor accounts'],
             'transactions'     => ['Transactions', 'Record receipts, payments and expenses'],
             'transaction_edit' => ['Edit Transaction', 'Correct a recorded transaction'],
+            'receipt_voucher'  => ['Receipt Voucher', 'Money received: from a customer or other account into cash / bank'],
+            'payment_voucher'  => ['Payment Voucher', 'Money paid: from cash / bank to a vendor, expense or other account'],
+            'journal_voucher'  => ['Journal Voucher', 'Adjustment between two accounts: credit one, debit the other'],
             'ledger'           => ['Ledger', 'Account statement with running balance'],
             'sale_rep'         => ['Sales Report', 'Sales by date range and customer'],
             'purchase_rep'     => ['Purchase Report', 'Purchases by date range and vendor'],
@@ -532,6 +541,40 @@ class crm {
            . ($subtitle ? '<p>' . $h($subtitle) . '</p>' : '')
            . '</div>' . ($actions ? '<div class="ph-actions">' . $actions . '</div>' : '') . '</div>';
         echo '<script>document.title = ' . json_encode($title . ' · AutoPOS') . ';</script>';
+    }
+
+    /**
+     * Row "Actions" dropdown for list tables (styles: .act-menu in bootstrap/css/theme.css,
+     * positioning so it is not clipped by scrolling tables: js/inc.func.js).
+     * Each item: ['label', 'icon' (fa-*), 'href' | 'onclick', 'target', 'color', 'danger' => true, 'divider' => true (line above)].
+     * Values are trusted HTML attribute strings built by the caller; labels are escaped here.
+     */
+    function action_menu(array $items, $label = 'Actions') {
+        $h = function ($s) { return htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8'); };
+        $li = '';
+        foreach ($items as $it) {
+            if (!$it) continue;
+            if (!empty($it['divider']) && $li !== '') $li .= '<li role="separator" class="divider"></li>';
+            $attr = isset($it['href']) ? ' href="' . $h($it['href']) . '"' : ' href="javascript:void(0)"';
+            if (isset($it['onclick'])) $attr .= ' onclick="' . $h($it['onclick']) . '"';
+            if (isset($it['target']))  $attr .= ' target="' . $h($it['target']) . '"';
+            $style = isset($it['color']) ? ' style="color:' . $h($it['color']) . '"' : '';
+            $li .= '<li' . (!empty($it['danger']) ? ' class="act-danger"' : '') . '><a' . $attr . '>'
+                 . '<i class="fa fa-fw ' . $h($it['icon']) . '"' . $style . '></i> ' . $h($it['label']) . '</a></li>';
+        }
+        return '<div class="dropdown act-menu">'
+             . '<button type="button" class="btn btn-default btn-sm dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">'
+             . $h($label) . ' <span class="caret"></span></button>'
+             . '<ul class="dropdown-menu dropdown-menu-right">' . $li . '</ul></div>';
+    }
+
+    /** A single labelled row action button (used where a list has only one action, e.g. Edit). */
+    function action_btn($label, $icon, array $attrs) {
+        $h = function ($s) { return htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8'); };
+        $a = '';
+        foreach ($attrs as $k => $v) $a .= ' ' . $k . '="' . $h($v) . '"';
+        if (!isset($attrs['href'])) $a .= ' href="javascript:void(0)"';
+        return '<a class="btn btn-default btn-sm act-btn"' . $a . '><i class="fa ' . $h($icon) . '"></i> ' . $h($label) . '</a>';
     }
 
     function get_header($root="") {
@@ -1211,16 +1254,22 @@ class crm {
 		return $list;
 	}
 	// transaction accounts list
-	public function trans_acc($trans_id="")
+	// $types: optional list of trans_acc_type values to limit the list to (e.g. ['Client']).
+	public function trans_acc($trans_id="", $types=array())
 		{
 			$list="";
 			if(!empty($trans_id) && $trans_id!=0)
 			{
-				$where="trans_acc_id!=".$trans_id."";
+				$where="trans_acc_id!=".(int)$trans_id."";
 			}
 			else
 			{
 				$where="1";
+			}
+			$types = array_values(array_intersect((array)$types, array("Client","Vendor","Bank","Expense","Cash","Staff")));
+			if(!empty($types))
+			{
+				$where.=" AND trans_acc_type IN ('".implode("','", $types)."')";
 			}
 			$result=$this->selectData("trans_acc","{$where}");
 			while ($row=$result->fetch_assoc()) 
@@ -1252,9 +1301,15 @@ class crm {
 			si.net_total,
 			si.bonus,
 			COALESCE(SUM(sd.p_rate * sd.qty), 0) as total_purchase,
-			COALESCE(SUM(sd.p_rate * sd.bonus_qty), 0) as total_bonus
+			COALESCE(SUM(sd.p_rate * sd.bonus_qty), 0) as total_bonus,
+			COALESCE(MAX(ret.ret_value), 0) as ret_value,
+			COALESCE(MAX(ret.ret_cost), 0) as ret_cost
 		FROM sale_invoice si
 		LEFT JOIN stock_details sd ON si.s_id = sd.si_id AND sd.type = 's'
+		LEFT JOIN (SELECT r.s_id, SUM(r.net_total) ret_value,
+		                  (SELECT COALESCE(SUM(x.p_rate * x.qty), 0) FROM stock_details x JOIN sale_return y ON y.sr_id = x.sr_id
+		                   WHERE y.s_id = r.s_id AND x.type = 'r') ret_cost
+		           FROM sale_return r GROUP BY r.s_id) ret ON ret.s_id = si.s_id
 		WHERE STR_TO_DATE(si.sale_date, '%d-%m-%Y') BETWEEN STR_TO_DATE('$df', '%d-%m-%Y') AND STR_TO_DATE('$dt', '%d-%m-%Y')
 		GROUP BY si.s_id, si.net_total, si.bonus";
 		
@@ -1267,9 +1322,10 @@ class crm {
 		$net_sale = 0; $stp = 0; $sts = 0; $tpl = 0;
 		while($row = $result->fetch_assoc())
 		{
-			$tp = $row['total_purchase'];
+			// Sale returns on this invoice reduce both the sale value and its cost.
+			$tp = $row['total_purchase'] - $row['ret_cost'];
 			$tb = $row['total_bonus'];
-			$net_sale = ($row['net_total']) - ($row['bonus']);
+			$net_sale = ($row['net_total']) - ($row['bonus']) - $row['ret_value'];
 			$stp += $tp;
 			$sts += $net_sale;
 			$tpl += $net_sale - $tp;

@@ -25,7 +25,7 @@ $db->set_charset('utf8mb4');
 $userId = (int) $_SESSION['sessionId'];
 $action = isset($_REQUEST['action']) ? $_REQUEST['action'] : 'list';
 
-/* Stock per product = opening + purchases - sales (same rule as Stock List). */
+/* Stock per product = opening + purchases - sales + sale returns (same rule as Stock List). */
 $STOCK_SQL = "
 	FROM products p
 	LEFT JOIN brands b      ON b.brand_id = p.brand_id
@@ -34,10 +34,11 @@ $STOCK_SQL = "
 	       ON os.product_id = p.product_id
 	LEFT JOIN (SELECT product_id,
 	                  SUM(CASE WHEN pi_id > 0 THEN qty ELSE 0 END) AS pq,
-	                  SUM(CASE WHEN si_id > 0 THEN qty ELSE 0 END) AS sq
+	                  SUM(CASE WHEN si_id > 0 THEN qty ELSE 0 END) AS sq,
+	                  SUM(CASE WHEN type = 'r' THEN qty ELSE 0 END) AS rq
 	           FROM stock_details GROUP BY product_id) sd
 	       ON sd.product_id = p.product_id";
-$STOCK_EXPR = "(COALESCE(os.qty,0) + COALESCE(sd.pq,0) - COALESCE(sd.sq,0))";
+$STOCK_EXPR = "(COALESCE(os.qty,0) + COALESCE(sd.pq,0) - COALESCE(sd.sq,0) + COALESCE(sd.rq,0))";
 
 /** Run a prepared statement with string-typed params; returns mysqli_stmt. */
 function run($db, $sql, $params = [])

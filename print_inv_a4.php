@@ -36,6 +36,27 @@ while ($q && $s = $q->fetch_assoc()) {
 $net      = (float) $row['net_total'];
 $received = (float) $row['receive'];
 $balance  = $net - $received;
+
+// Previous balance: the client's ledger balance just before this invoice was posted
+// (opening balance + approved entries entered before this invoice's own ledger entry).
+$clientId = (int) $row['client_id'];
+$invCode  = (int) $row['trans_code'];
+$db = $cm->db();
+$st = $db->prepare("SELECT MIN(trans_id) FROM trans WHERE trans_code = ? AND trans_acc_id = ?");
+$st->bind_param('ii', $invCode, $clientId); $st->execute(); $st->bind_result($anchorId); $st->fetch(); $st->close();
+$st = $db->prepare("SELECT dr_cr, amount FROM trans_acc WHERE trans_acc_id = ?");
+$st->bind_param('i', $clientId); $st->execute(); $st->bind_result($obSide, $obAmt);
+$prevBalance = $st->fetch() ? ($obSide === 'cr' ? -1 : 1) * (float) $obAmt : 0.0;
+$st->close();
+if ($anchorId) {
+    $st = $db->prepare("SELECT COALESCE(SUM(CASE WHEN dr_cr = 'dr' THEN amount ELSE -amount END), 0) FROM trans
+                        WHERE trans_acc_id = ? AND status = 'approved' AND trans_id < ? AND trans_code <> ?");
+    $st->bind_param('iii', $clientId, $anchorId, $invCode); $st->execute(); $st->bind_result($prevMoves); $st->fetch(); $st->close();
+    $prevBalance += (float) $prevMoves;
+}
+$totalBalance = $prevBalance + $balance;
+// amounts the customer owes show as "Rs 1,000.00"; money we owe them (advance) as "Rs 1,000.00 (Advance)"
+$rsBal = function ($v) use ($rs) { return $rs($v) . ($v < -0.004 ? ' (Advance)' : ''); };
 $autoPrint = $loggedIn && !isset($_GET['noprint']) && !isset($_GET['share']);
 $waPhone = $cm->wa_phone($clientAddr) ?: $cm->wa_phone($clientName);
 $waShow = $waPhone ? '0' . substr($waPhone, 2) : '';
@@ -44,7 +65,10 @@ $shareInfo = [
     'file'     => 'Invoice-' . $cm->serial($invId) . '.pdf',
     'customer' => htmlspecialchars((string) $clientName, ENT_QUOTES, 'UTF-8'),
     'text'     => $biz['name'] . ' - Invoice #' . $cm->serial($invId) . "\nTotal: Rs " . $cm->show_bal_format($net)
-                . ($balance > 0.004 ? "\nUdhaar: Rs " . $cm->show_bal_format($balance) : '') . "\n" . $biz['thanks_ur'],
+                . ($balance > 0.004 ? "\nUdhaar: Rs " . $cm->show_bal_format($balance) : '')
+                . ($prevBalance > 0.004 ? "\nPrevious Balance: Rs " . $cm->show_bal_format($prevBalance)
+                   . "\nTotal Balance: Rs " . $cm->show_bal_format($totalBalance) . ($totalBalance < -0.004 ? ' (Advance)' : '') : '')
+                . "\n" . $biz['thanks_ur'],
 ];
 ?><!DOCTYPE html>
 <html lang="en">
@@ -91,6 +115,8 @@ $shareInfo = [
   .totals td:last-child { text-align: right; white-space: nowrap; }
   .totals tr.grand td { border-top: 3px solid #111; font-size: 17px; font-weight: 700; padding-top: 10px; }
   .totals tr.bal td { font-weight: 600; color: #b91c1c; }
+  .totals tr.prev td { border-top: 1px dashed #bbb; padding-top: 9px; }
+  .totals tr.tbal td { border-top: 2px solid #111; border-bottom: 2px solid #111; font-size: 15px; font-weight: 700; background: #fef2f2; color: #991b1b; }
 
   .notes { margin-top: 16px; color: #333; }
   .notes b { display: block; color: #777; font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; font-weight: 400; margin-bottom: 3px; }
@@ -207,7 +233,11 @@ $shareInfo = [
     <?php if ((float) $row['gst'] > 0): ?><tr><td>GST</td><td><?= $rs($row['gst']) ?></td></tr><?php endif; ?>
     <tr class="grand"><td>Total</td><td><?= $rs($net) ?></td></tr>
     <?php if ($received > 0): ?><tr><td>Received</td><td><?= $rs($received) ?></td></tr><?php endif; ?>
-    <?php if ($balance > 0.004): ?><tr class="bal"><td>Udhaar (Balance)</td><td><?= $rs($balance) ?></td></tr><?php endif; ?>
+    <?php if ($balance > 0.004): ?><tr class="bal"><td>Udhaar (This Invoice)</td><td><?= $rs($balance) ?></td></tr><?php endif; ?>
+    <?php if ($prevBalance > 0.004): // only when the customer already owed money before this invoice ?>
+    <tr class="prev"><td>Previous Balance</td><td><?= $rsBal($prevBalance) ?></td></tr>
+    <tr class="tbal"><td>Total Balance</td><td><?= $rsBal($totalBalance) ?></td></tr>
+    <?php endif; ?>
   </table></div>
 
   <?php if (trim((string) $row['descriptions']) !== ''): ?>

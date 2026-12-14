@@ -415,12 +415,27 @@ function trans_action()
 		type:"POST",
 		success: function(data)
 		{
-			if(data==1)
+			var editing = !!$("#trans_acc_form [name=trans_code]").val();
+			if($.trim(data)==1)
 			{
-				$(".success-load").show(); $(".error-load").hide();
+				$(".success-load, .error-load").hide();
 				document.getElementById("trans_acc_form").reset();
+				$("#trans_acc_form [name=trans_code]").val("");
+				// update the select2 boxes to the reset values without re-running their change handlers
+				$("#trans_acc_form .select2").trigger("change.select2");
+				$("#transaction").modal("hide");
+				notify(editing ? 'Voucher updated' : 'Voucher saved', 'success', editing ? 'Your changes were saved.' : 'The entry was recorded successfully.');
 			}
-			else if(data==2){$(".error-load").show(); $(".success-load").hide();}
+			else
+			{
+				$(".error-load").show(); $(".success-load").hide();
+				var t = $.trim($("<div>").html(data).text());
+				notify('Voucher not saved', 'error', (t === '2' || t === '') ? 'Please select both accounts and enter an amount.' : t);
+			}
+		},
+		error: function()
+		{
+			notify('Voucher not saved', 'error', 'Could not reach the server. Please try again.');
 		}
 	});
 }
@@ -905,6 +920,14 @@ function update_purchase_invoice(pId)
 // new transactions
 function addNew_trans()
 {
+	var $f = $("#trans_acc_form");
+	if ($f.find("[name=trans_code]").val()) { // last opened for edit: start clean
+		$f[0].reset();
+		$f.find(".select2").trigger("change.select2");
+	}
+	$f.find("[name=trans_code]").val("");
+	$(".success-load, .error-load").hide();
+	$("#transaction .modal-title").text($("#transaction .modal-title").attr("data-new-title") || "New Transaction");
 	$("#transaction").modal({backdrop: 'static'});
 }
 // Retreive tha dta accont ledger
@@ -987,11 +1010,19 @@ $(".fetch_trans_acc").on("change", function(){
 });
 $(".trans_from").on("change", function()
 {
+	var $to = $(".trans_to");
+	// keep the To box's own account-type limit (e.g. Cash/Bank on Receipt Voucher) and placeholder
+	var types = $to.attr("data-types") || "";
+	var first = $to.attr("data-types") ? $to.find("option:first").text() : "Select A/C";
 	$.ajax({
-		url:"ajax_call/get_transacc_to?trans_id="+$(this).val(),
+		url:"ajax_call/get_transacc_to",
+		data:{ trans_id: $(this).val(), types: types },
 		success:function(data)
 		{
-			$(".trans_to").html('<option value="">Select A/C</option>'+data);
+			var keep = $to.val();
+			$to.html($("<option>", { value: "", text: first }).prop("outerHTML")+data);
+			if (keep && $to.find("option[value='" + keep + "']").length) $to.val(keep);
+			$to.trigger("change.select2");
 		}
 	});
 });
@@ -999,7 +1030,7 @@ $(".trans_from").on("change", function()
 function del_rec(recId, type, path)
 {
 	var what = {
-		saleInv: ['Delete sale invoice #' + recId + '?', 'The invoice is removed, its items go back into stock and its ledger entry is cancelled. This cannot be undone.', 'Delete invoice'],
+		saleInv: ['Delete sale invoice #' + recId + '?', 'The invoice is removed, its items go back into stock and its ledger entry is cancelled. Any returns made on it are cancelled too. This cannot be undone.', 'Delete invoice'],
 		purInv:  ['Delete purchase invoice #' + recId + '?', 'The invoice is removed, its items come out of stock and its ledger entry is cancelled. This cannot be undone.', 'Delete invoice'],
 		trans:   ['Cancel this transaction?', 'It will no longer count in ledgers or reports.', 'Cancel transaction'],
 		area:    ['Delete this area?', 'This cannot be undone.', 'Delete area'],
@@ -1069,19 +1100,39 @@ function confirmBox(o, onYes)
 	requestAnimationFrame(function () { $m.addClass('in'); $m.find('[data-no]').focus(); });
 }
 // edit transaction
+// Opens the New Transaction / voucher modal filled with an existing voucher (Transactions & voucher pages).
 function edit_transaction(trans_code)
 {
-	$("#transaction").modal({backdrop: 'static'});
+	var $f = $("#trans_acc_form");
+	var setAcc = function (name, acc) {
+		var $s = $f.find("select[name=" + name + "]");
+		// the account may be outside this page's filtered list (e.g. an older voucher): add it so it shows
+		if (acc.id && !$s.find("option[value='" + acc.id + "']").length) $s.append($("<option>", { value: acc.id, text: acc.name }));
+		$s.val(String(acc.id)).trigger("change.select2"); // namespaced: updates select2 without reloading the To list
+	};
 	$.ajax({
-		url:"../edits/edit_transaction?trans_code="+trans_code,
+		url:"ajax_call/get_voucher",
+		data:{ trans_code: trans_code },
 		dataType:"JSON",
-		success: function(data)
+		success: function(d)
 		{
-			$("#trans_acc_form input[name$='trans_date']").val(data.trans_date);
-			$("#trans_acc_form select[name$='vt']").val(data.vt);
-			//$('.trans_from option:eq('+data.from+')').attr('selected', 'selected');
-			$("#trans_acc_form select[name$='trans_from']").attr('selected', 'selected');
-	//$("#trans_acc_form").find(".select2-selection__rendered").text($('.trans_from option:eq('+data.from+')').text())
+			if (!d || !d.ok) { notify('Cannot edit this voucher', 'error', (d && d.error) || ''); return; }
+			$(".success-load, .error-load").hide();
+			$("#transaction").modal({backdrop: 'static'});
+			$f[0].reset();
+			$f.find("[name=trans_code]").val(d.trans_code);
+			$f.find("[name=trans_date]").val(d.trans_date);
+			$f.find("select[name=vt]").val(d.vt);
+			setAcc("trans_from", d.from);
+			setAcc("trans_to", d.to);
+			$f.find("[name=amount]").val(d.amount);
+			// saved narration stays until an account is changed; if it is empty, the page's auto narration fills it
+			$f.find("[name=short_address]").val(d.narration).data("manual", false).trigger("narration:loaded");
+			$("#transaction .modal-title").text("Edit Voucher #" + d.serial);
+		},
+		error: function(x)
+		{
+			notify('Cannot edit this voucher', 'error', (x.responseJSON && x.responseJSON.error) || 'Please refresh the page and try again.');
 		}
 	});
 }
@@ -1282,3 +1333,22 @@ function rem_balance(thisVal)
 
 
 
+
+/*
+ * Row "Actions" dropdowns (inc.func.php action_menu): list tables sit inside scrolling
+ * .table-responsive wrappers that would clip the menu, so while open it is positioned
+ * against the viewport, opening upward when there is no room below.
+ */
+$(document).on('shown.bs.dropdown', '.act-menu', function () {
+	var $m = $(this).children('.dropdown-menu'), b = $(this).children('.btn')[0].getBoundingClientRect();
+	$m.css({ position: 'fixed', top: 0, left: 0, right: 'auto', bottom: 'auto' });
+	var w = $m.outerWidth(), h = $m.outerHeight();
+	var top = (b.bottom + 4 + h > window.innerHeight && b.top - 4 - h > 0) ? b.top - 4 - h : b.bottom + 4;
+	$m.css({ top: top, left: Math.max(8, Math.min(b.right - w, window.innerWidth - w - 8)) });
+}).on('hidden.bs.dropdown', '.act-menu', function () {
+	$(this).children('.dropdown-menu').css({ position: '', top: '', left: '', right: '', bottom: '' });
+});
+// Close an open row menu when the page or a table scrolls (a fixed menu would otherwise float away).
+window.addEventListener('scroll', function () {
+	$('.act-menu.open > .dropdown-toggle').dropdown('toggle');
+}, true);

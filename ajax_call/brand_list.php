@@ -33,7 +33,7 @@ while ($row = $res->fetch_assoc()) {
     $data[] = [
         ++$n,
         $h($row['brand_name']),
-        '<a class="btn btn-default btn-sm" title="Edit" onclick="edit_brnads(' . (int) $row['brand_id'] . ')"><span class="glyphicon glyphicon-edit"></span></a>',
+        $cm->action_btn('Edit', 'fa-edit', ['onclick' => 'edit_brnads(' . (int) $row['brand_id'] . ')']),
     ];
 }
 dt_output($dt, $total, $filtered, $data);

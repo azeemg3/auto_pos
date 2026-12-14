@@ -82,7 +82,7 @@ $cm->get_footer("");
 // Server-side paged purchase list (DataTables). Footer shows the total of all matching invoices.
 window.purTable = initServerTable('#purTable', 'ajax_call/get_purchaseList', {
   extraData: function (d) { d.df = $('#serchForm [name=df]').val() || ''; },
-  columns: [null, null, null, { className: 'text-right' }, { orderable: false, searchable: false, width: '15%' }],
+  columns: [null, null, null, { className: 'text-right' }, { orderable: false, searchable: false, width: '110px', className: 'text-center' }],
   language: { searchPlaceholder: 'Invoice no or vendor', emptyTable: 'No purchases yet', zeroRecords: 'No matching purchases found' }
 });
 $('#purTable').on('xhr.dt', function (e, s, json) { if (json) $('#purTable .pur-sum').text(json.sumTotal || '0.00'); });

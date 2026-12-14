@@ -23,10 +23,11 @@ function q($db, $sql, $params = []) {
     return $st->get_result();
 }
 
-/* Stock = opening + purchases - sales - bonus given (same rule as the legacy rem_product). */
+/* Stock = opening + purchases - sales - bonus given + sale returns (same rule as rem_product). */
 $STOCK = "(COALESCE((SELECT SUM(qty) FROM opening_stock WHERE product_id = p.product_id), 0)
          + COALESCE((SELECT SUM(qty) FROM stock_details WHERE product_id = p.product_id AND type = 'p'), 0)
-         - COALESCE((SELECT SUM(qty + bonus_qty) FROM stock_details WHERE product_id = p.product_id AND type = 's'), 0))";
+         - COALESCE((SELECT SUM(qty + bonus_qty) FROM stock_details WHERE product_id = p.product_id AND type = 's'), 0)
+         + COALESCE((SELECT SUM(qty) FROM stock_details WHERE product_id = p.product_id AND type = 'r'), 0))";
 
 switch ($action) {
 

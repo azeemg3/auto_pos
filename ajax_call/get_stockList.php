@@ -1,7 +1,7 @@
 <?php
 /**
  * Server-side DataTables list for stock (stockList).
- * Remaining qty = opening + purchased - sold; value = remaining qty x average purchase rate.
+ * Remaining qty = opening + purchased - sold + returned by customers; value = remaining qty x average purchase rate.
  * Search box: product name.
  */
 require_once '../inc.func.php';
@@ -37,11 +37,13 @@ $sql = "SELECT
     p.product_name,
     COALESCE(os.qty, 0)
       + COALESCE(SUM(CASE WHEN sd.pi_id > 0 THEN sd.qty ELSE 0 END), 0)
-      - COALESCE(SUM(CASE WHEN sd.si_id > 0 THEN sd.qty ELSE 0 END), 0) AS rem_qty,
+      - COALESCE(SUM(CASE WHEN sd.si_id > 0 THEN sd.qty ELSE 0 END), 0)
+      + COALESCE(SUM(CASE WHEN sd.type = 'r' THEN sd.qty ELSE 0 END), 0) AS rem_qty,
     COALESCE(AVG(CASE WHEN sd.pi_id > 0 THEN sd.rate ELSE NULL END), 0) AS avg_purchase_rate,
     (COALESCE(os.qty, 0)
       + COALESCE(SUM(CASE WHEN sd.pi_id > 0 THEN sd.qty ELSE 0 END), 0)
-      - COALESCE(SUM(CASE WHEN sd.si_id > 0 THEN sd.qty ELSE 0 END), 0))
+      - COALESCE(SUM(CASE WHEN sd.si_id > 0 THEN sd.qty ELSE 0 END), 0)
+      + COALESCE(SUM(CASE WHEN sd.type = 'r' THEN sd.qty ELSE 0 END), 0))
       * COALESCE(AVG(CASE WHEN sd.pi_id > 0 THEN sd.rate ELSE NULL END), 0) AS stock_value
 FROM products p
 INNER JOIN opening_stock os ON p.product_id = os.product_id

@@ -37,6 +37,9 @@ if ($acc > 0) {
 } else {
     $fw[] = "status = 'approved' AND vt <> 'SV' AND vt <> 'P_V'";
 }
+// Voucher pages (Receipt / Payment / Journal) only list their own voucher type.
+$vt = isset($_POST['vt']) ? strtoupper(trim($_POST['vt'])) : '';
+if (in_array($vt, ['RV', 'PV', 'JV'], true)) { $fw[] = 'vt = ?'; $ft .= 's'; $fp[] = $vt; }
 
 // One representative row per voucher (the first entry of the voucher that matches the filters).
 $from = ' FROM trans t
@@ -68,8 +71,10 @@ while ($row = $res->fetch_assoc()) {
         $h($row['trans_acc_name']),
         $h($row['narration']),
         $h($cm->show_bal_format($row['amount'])),
-        '<a class="btn btn-app" href="transaction_edit?trans_code=' . $h($code) . '"><i class="fa fa-edit"></i></a>'
-        . '<a class="btn btn-app" href="javascript:void(0)" onclick="del_rec(\'' . $h($code) . '\', \'trans\', \'../\')"><i class="fa fa-remove"></i></a>',
+        $cm->action_menu([
+            ['label' => 'Edit transaction',   'icon' => 'fa-edit',    'onclick' => "edit_transaction('" . $code . "')"],
+            ['label' => 'Cancel transaction', 'icon' => 'fa-trash-o', 'onclick' => "del_rec('" . $code . "', 'trans', '../')", 'danger' => true, 'divider' => true],
+        ]),
     ];
 }
 dt_output($dt, $total, $filtered, $data);

@@ -48,7 +48,7 @@ while ($row = $res->fetch_assoc()) {
         $h($row['product_name']),
         $h($row['rate']),
         $h($row['qty']),
-        '<a class="btn btn-default btn-sm" title="Edit" onclick="edit_opeining_stock(' . (int) $row['stock_id'] . ')"><span class="glyphicon glyphicon-edit"></span></a>',
+        $cm->action_btn('Edit', 'fa-edit', ['onclick' => 'edit_opeining_stock(' . (int) $row['stock_id'] . ')']),
     ];
 }
 dt_output($dt, $total, $filtered, $data);

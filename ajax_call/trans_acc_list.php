@@ -59,7 +59,7 @@ while ($row = $res->fetch_assoc()) {
         $h($row['area_name']),
         $h($cm->show_bal_format($row['amount'])) . ' ' . strtoupper($h($row['dr_cr'])),
         $h($row['trans_acc_address']),
-        '<a class="btn btn-default btn-sm" title="Edit" onclick="edit_trans_acc(' . $id . ')"><span class="glyphicon glyphicon-edit"></span></a>',
+        $cm->action_btn('Edit', 'fa-edit', ['onclick' => 'edit_trans_acc(' . $id . ')']),
     ];
 }
 dt_output($dt, $total, $filtered, $data);

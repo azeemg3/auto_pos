@@ -255,3 +255,17 @@ textarea.form-control { height: auto; }
 .main-header .logo .logo-lg { font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .main-header .logo .logo-lg .brand-logo { margin-right: 6px; }
 .main-header .logo .logo-mini .brand-logo { height: 34px; width: 34px; }
+
+/* ===== Row actions: "Actions ▾" dropdown + labelled single button (inc.func.php action_menu / action_btn) ===== */
+.act-menu { display: inline-block; position: relative; }
+.act-menu > .btn, .act-btn { border-radius: 8px; font-weight: 600; font-size: 12.5px; padding: 5px 12px; white-space: nowrap; }
+.act-menu > .btn .caret { margin-left: 4px; }
+.act-menu.open > .btn { border-color: var(--brand, #2563eb); color: var(--brand, #2563eb); background: #fff; box-shadow: 0 0 0 3px rgba(37,99,235,.12); }
+.act-btn .fa { margin-right: 3px; }
+.act-menu .dropdown-menu { min-width: 190px; padding: 6px; border: 1px solid #e2e8f0; border-radius: 10px; box-shadow: 0 10px 30px rgba(15,23,42,.16); z-index: 3000; }
+.act-menu .dropdown-menu > li > a { padding: 8px 12px; border-radius: 6px; font-size: 13px; color: #334155; display: flex; align-items: center; gap: 8px; }
+.act-menu .dropdown-menu > li > a .fa { color: #64748b; font-size: 14px; }
+.act-menu .dropdown-menu > li > a:hover, .act-menu .dropdown-menu > li > a:focus { background: #f1f5f9; color: #0f172a; }
+.act-menu .dropdown-menu > li.act-danger > a, .act-menu .dropdown-menu > li.act-danger > a .fa { color: #dc2626; }
+.act-menu .dropdown-menu > li.act-danger > a:hover { background: #fef2f2; }
+.act-menu .dropdown-menu .divider { margin: 5px 4px; background: #f1f5f9; }

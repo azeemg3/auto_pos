@@ -52,8 +52,10 @@ while ($row = $res->fetch_assoc()) {
         $h($row['email']),
         $h($row['status']),
         $h($row['date_created']),
-        ($canEdit ? '<a class="btn btn-default btn-sm" title="Edit" href="register?userid=' . $id . '"><span class="glyphicon glyphicon-edit"></span></a> ' : '')
-      . ($canDel ? '<a class="btn btn-default btn-sm" title="Delete" onclick="del_rec(\'' . $id . '\', \'users\', \'\')"><span class="glyphicon glyphicon-remove"></span></a>' : ''),
+        ($canEdit || $canDel) ? $cm->action_menu([
+            $canEdit ? ['label' => 'Edit user',   'icon' => 'fa-edit',    'href' => "register?userid=$id"] : null,
+            $canDel  ? ['label' => 'Delete user', 'icon' => 'fa-trash-o', 'onclick' => "del_rec('$id', 'users', '')", 'danger' => true, 'divider' => true] : null,
+        ]) : '',
     ];
 }
 dt_output($dt, $total, $filtered, $data);

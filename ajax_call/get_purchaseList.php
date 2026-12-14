@@ -60,10 +60,12 @@ while ($row = $res->fetch_assoc()) {
         $h($row['purchase_date']),
         $h($row['trans_acc_name']),
         $h($cm->show_bal_format($row['net_total'])),
-        '<a class="btn btn-app" target="_blank" title="Print" href="print_purInv?invId=' . $id . '"><i class="fa fa-print"></i></a>'
-      . '<a class="btn btn-app" href="javascript:void(0)" title="View" onClick="purchase_invoice_view(' . $id . ')"><i class="fa fa-eye"></i></a>'
-      . '<a class="btn btn-app" title="Edit" href="edit_pi?id=' . $id . '"><i class="fa fa-edit"></i></a>'
-      . '<a class="btn btn-app" href="javascript:void(0)" title="Delete" onclick="del_rec(\'' . $id . '\', \'purInv\',\'\')"><i class="fa fa-remove"></i></a>',
+        $cm->action_menu([
+            ['label' => 'View items',     'icon' => 'fa-eye',     'onclick' => "purchase_invoice_view($id)"],
+            ['label' => 'Print invoice',  'icon' => 'fa-print',   'href' => "print_purInv?invId=$id", 'target' => '_blank'],
+            ['label' => 'Edit invoice',   'icon' => 'fa-edit',    'href' => "edit_pi?id=$id", 'divider' => true],
+            ['label' => 'Delete invoice', 'icon' => 'fa-trash-o', 'onclick' => "del_rec('$id', 'purInv', '')", 'danger' => true, 'divider' => true],
+        ]),
     ];
 }
 dt_output($dt, $total, $filtered, $data, null, ['sumTotal' => $cm->show_bal_format($agg[1])]);
