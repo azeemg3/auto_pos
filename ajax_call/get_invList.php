@@ -21,6 +21,14 @@ if (empty($_SESSION['sessionId'])) {
 }
 
 $db   = $cm->db();
+// Show the real reason instead of a blank "500 Internal Server Error" if a query fails.
+set_exception_handler(function ($e) use ($dt) {
+    error_log('get_invList: ' . $e->getMessage());
+    http_response_code(500);
+    dt_output($dt, 0, 0, [], 'Could not load invoices: ' . $e->getMessage());
+});
+// sale_return comes from migrations/2026_12_12_sale_returns.sql; until it is run, list invoices without returns.
+$hasReturns = (bool) $db->query("SHOW TABLES LIKE 'sale_return'")->num_rows;
 $h    = function ($v) { return htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8'); };
 $from = ' FROM sale_invoice s LEFT JOIN trans_acc t ON t.trans_acc_id = s.client_id';
 
@@ -48,8 +56,10 @@ $whereSql = $where ? ' WHERE ' . implode(' AND ', $where) : '';
 $filtered = $dt['search'] === '' ? $total : dt_scalar($db, 'SELECT COUNT(*)' . $from . $whereSql, $types, $params);
 
 $sql = 'SELECT s.s_id, s.sale_date, s.net_total, s.receive, t.trans_acc_name,'
-     . ' (SELECT SUM(r.net_total) FROM sale_return r WHERE r.s_id = s.s_id) returned,'
-     . ' (SELECT SUM(r.refund) FROM sale_return r WHERE r.s_id = s.s_id) refunded' . $from . $whereSql
+     . ($hasReturns
+        ? ' (SELECT SUM(r.net_total) FROM sale_return r WHERE r.s_id = s.s_id) returned,'
+        . ' (SELECT SUM(r.refund) FROM sale_return r WHERE r.s_id = s.s_id) refunded'
+        : ' 0 returned, 0 refunded') . $from . $whereSql
      . ' ORDER BY ' . $dt['order'] . ', s.s_id DESC LIMIT ?, ?';
 $res = dt_query($db, $sql, $types . 'ii', array_merge($params, [$dt['start'], $dt['length']]));
 
@@ -71,7 +81,7 @@ while ($row = $res->fetch_assoc()) {
             ['label' => 'Print invoice',     'icon' => 'fa-print',    'href' => "print_inv_a4?invId=$id", 'target' => '_blank'],
             ['label' => 'Send on WhatsApp',  'icon' => 'fa-whatsapp', 'href' => "print_inv_a4?invId=$id&share=1", 'target' => '_blank', 'color' => '#25d366'],
             ['label' => 'Edit invoice',      'icon' => 'fa-edit',     'href' => "edit_si?id=$id", 'divider' => true],
-            ['label' => 'Return items',      'icon' => 'fa-undo',     'href' => "sale_return?id=$id", 'color' => '#ea580c'],
+            $hasReturns ? ['label' => 'Return items', 'icon' => 'fa-undo', 'href' => "sale_return?id=$id", 'color' => '#ea580c'] : null,
             ['label' => 'Delete invoice',    'icon' => 'fa-trash-o',  'onclick' => "del_rec('$id', 'saleInv', '')", 'danger' => true, 'divider' => true],
         ]),
     ];

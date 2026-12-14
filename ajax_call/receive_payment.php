@@ -32,7 +32,9 @@ $invoice = function ($sId, $lock = false) use ($one) {
     $inv = $one('SELECT s.s_id, s.client_id, s.sale_date, s.net_total, s.receive, s.trans_code, a.trans_acc_name client
                  FROM sale_invoice s LEFT JOIN trans_acc a ON a.trans_acc_id = s.client_id WHERE s.s_id = ?' . ($lock ? ' FOR UPDATE' : ''), 'i', [$sId]);
     if (!$inv) return null;
-    $ret = $one('SELECT COALESCE(SUM(net_total), 0) v, COALESCE(SUM(refund), 0) r FROM sale_return WHERE s_id = ?', 'i', [$sId]);
+    static $hasReturns = null; // sale_return exists once migrations/2026_12_12_sale_returns.sql has run
+    if ($hasReturns === null) $hasReturns = (bool) $GLOBALS['db']->query("SHOW TABLES LIKE 'sale_return'")->num_rows;
+    $ret = $hasReturns ? $one('SELECT COALESCE(SUM(net_total), 0) v, COALESCE(SUM(refund), 0) r FROM sale_return WHERE s_id = ?', 'i', [$sId]) : ['v' => 0, 'r' => 0];
     $inv['returned']  = round((float) $ret['v'] - (float) $ret['r'], 2);
     $inv['remaining'] = round((float) $inv['net_total'] - (float) $inv['receive'] - $inv['returned'], 2);
     return $inv;
