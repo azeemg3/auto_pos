@@ -31,6 +31,17 @@ set_exception_handler(function ($e) use ($dt, $db) {
     try { $r = $db->query('SELECT DATABASE()'); $dbName = $r ? (string) $r->fetch_row()[0] : ''; } catch (Throwable $ignore) {}
     dt_output($dt, 0, 0, [], 'Could not load accounts: ' . $e->getMessage() . ($dbName !== '' ? ' (database: ' . $dbName . ')' : ''));
 });
+// Self-repair: the phone column (migration 2026_12_15_trans_acc_phone.sql) is added here if this server never got it.
+$hasPhone = (int) $db->query("SELECT COUNT(*) FROM information_schema.COLUMNS
+                              WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'trans_acc' AND COLUMN_NAME = 'trans_acc_phone'")->fetch_row()[0];
+if (!$hasPhone) {
+    try {
+        $db->query("ALTER TABLE `trans_acc` ADD COLUMN `trans_acc_phone` varchar(30) NOT NULL DEFAULT '' AFTER `trans_acc_address`");
+    } catch (Throwable $e) {
+        error_log('trans_acc_list: could not add trans_acc_phone: ' . $e->getMessage());
+        dt_output($dt, 0, 0, [], 'The phone column is missing and could not be added automatically. Database said: ' . $e->getMessage());
+    }
+}
 $TYPES = ['Client', 'Vendor', 'Bank', 'Expense', 'Cash', 'Staff'];
 
 // Base filter: page lock (Clients / Vendors) and the type dropdown on Chart of Accounts.
