@@ -89,7 +89,12 @@ document.title='Transaction A/C';
             </div>
         </div>
         <!-- col-lg-6-->
-        <div class="col-md-10">
+        <div class="col-md-4">
+          <div class="form-group">
+             <input type="tel" name="trans_acc_phone" class="form-control input-sm" placeholder="Phone (03XX XXXXXXX)">
+          </div>
+        </div>
+        <div class="col-md-6">
           <div class="form-group">
              <input type="text" name="trans_acc_address" class="form-control input-sm" placeholder="Description">
           </div>
@@ -171,7 +176,12 @@ document.title='Transaction A/C';
         </div>
         <!-- col-lg-2-->
         <div class="clearfix"></div>
-        <div class="col-md-8">
+        <div class="col-md-3">
+          <div class="form-group">
+            <input type="tel" name="trans_acc_phone" class="form-control input-sm" placeholder="Phone (03XX XXXXXXX)">
+          </div>
+        </div>
+        <div class="col-md-5">
           <div class="form-group">
             <input type="text" name="trans_acc_address" class="form-control input-sm" placeholder="Description">
           </div>

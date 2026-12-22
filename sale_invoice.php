@@ -210,6 +210,10 @@ if ($wr && ($w = $wr->fetch_assoc())) $DEFAULT_CLIENT = (int) $w['trans_acc_id']
   function esc(s) { return s == null ? '' : String(s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function num(v) { v = parseFloat(String(v == null ? '' : v).replace(/,/g, '')); return isFinite(v) ? v : 0; }
   function fmt(n) { return num(n).toLocaleString('en-PK', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  /* Round half away from zero to d places without float drift (2.5 x 33.33 = 83.33, same as PHP round()). */
+  function rnd(n, d) { n = num(n); var s = n < 0 ? -1 : 1, v = Math.round(+(+Math.abs(n).toPrecision(15) + 'e' + d)); return isFinite(v) ? s * +(v + 'e-' + d) : s * Math.round(Math.abs(n) * Math.pow(10, d)) / Math.pow(10, d); }
+  /* Quantity for display: up to 3 decimals, no trailing zeros (2.500 -> 2.5, 10 -> 10). */
+  function fq(n) { return rnd(n, 3).toLocaleString('en-PK', { maximumFractionDigits: 3 }); }
   function bal(n) { n = num(n); if (Math.abs(n) < 0.005) return '<b>0.00</b>'; return '<b class="' + (n > 0 ? 'dr-t' : 'cr-t') + '">' + (n > 0 ? 'Dr ' : 'Cr ') + fmt(Math.abs(n)) + '</b>'; }
   function toast(m, bad) { $('#siToast').text(m).toggleClass('bad', !!bad).addClass('show'); clearTimeout(toast.t); toast.t = setTimeout(function () { $('#siToast').removeClass('show'); }, 2800); }
   function fail(x) { if (x && x.statusText === "abort") return; if (x && x.status === 401) { location.href = 'login'; return; } toast((x && x.responseJSON && x.responseJSON.msg) || 'Request failed', true); }
@@ -295,11 +299,12 @@ if ($wr && ($w = $wr->fetch_assoc())) $DEFAULT_CLIENT = (int) $w['trans_acc_id']
     $tr.find('.ln-meta').html(
       (p.sku ? '<span>' + esc(p.sku) + '</span>' : '') +
       '<span class="' + (stock <= 0 ? 'st-out' : '') + '"><i class="fa fa-cubes"></i> ' + (stock <= 0 ? 'Out of stock' : stock.toLocaleString() + ' ' + esc(p.unit) + ' in stock') + '</span>' +
+      (+p.cost ? '<span>Purchase Rs ' + fmt(p.cost) + '</span>' : '') +
       (+p.sale_price ? '<span>List Rs ' + fmt(p.sale_price) + '</span>' : '') +
       (p.last_sold ? '<span>Last sold Rs ' + fmt(p.last_sold.rate) + '</span>' : ''));
     if (cl) {
       $tr.find('.ln-hist').html('<button type="button" class="ln-last" title="Use this rate"><i class="fa fa-history"></i> ' +
-        'Previous rate for ' + esc(customer ? customer.name : 'this customer') + ': <b>Rs ' + fmt(cl.rate) + '</b> · ' + esc(cl.date) + ' · qty ' + cl.qty + '</button>');
+        'Previous rate for ' + esc(customer ? customer.name : 'this customer') + ': <b>Rs ' + fmt(cl.rate) + '</b> · ' + esc(cl.date) + ' · qty ' + fq(cl.qty) + '</button>');
       rate = cl.rate; src = 'Customer\'s previous rate';
     } else {
       $tr.find('.ln-hist').html($client.val() ? '<span class="ln-last none"><i class="fa fa-info-circle"></i> Not sold to this customer before</span>' : '');
@@ -324,6 +329,12 @@ if ($wr && ($w = $wr->fetch_assoc())) $DEFAULT_CLIENT = (int) $w['trans_acc_id']
   });
   $lines.on('input', '.ln-rate', function () { $(this).data('touched', true); $(this).closest('tr').data('src', 'Manual'); calc(); });
   $lines.on('input', '.ln-qty', calc);
+  /* Decimals allowed: tidy to max 3 (qty) / 2 (rate) places when leaving the box, e.g. 2.5555 -> 2.556, 120.5 stays 120.5. */
+  $lines.on('blur', '.ln-qty, .ln-rate', function () {
+    var v = $.trim(this.value); if (v === '' || !isFinite(num(v))) return;
+    var d = $(this).hasClass('ln-qty') ? 3 : 2;
+    if ((v.split('.')[1] || '').length > d) { this.value = rnd(v, d); calc(); }
+  });
   $lines.on('click', '.ln-x', function () { $(this).closest('tr').remove(); renumber(); calc(); });
   $lines.on('keydown', '.ln-in', function (e) {
     if (e.key !== 'Enter' || e.ctrlKey) return;
@@ -342,11 +353,12 @@ if ($wr && ($w = $wr->fetch_assoc())) $DEFAULT_CLIENT = (int) $w['trans_acc_id']
 
   /* ---------- totals ---------- */
   function calcLine($tr) {
-    var p = $tr.data('p'), q = num($tr.find('.ln-qty').val()), r = num($tr.find('.ln-rate').val()), t = q * r;
+    // qty: up to 3 decimals, rate: 2 decimals, total rounded the same way the server does.
+    var p = $tr.data('p'), q = rnd($tr.find('.ln-qty').val(), 3), r = rnd($tr.find('.ln-rate').val(), 2), t = rnd(q * r, 2);
     $tr.find('.ln-tot').contents().first()[0].nodeValue = fmt(t);
     $tr.find('.ln-total').val(t ? t.toFixed(2) : '');
     var $q = $tr.find('.ln-qty'), $r = $tr.find('.ln-rate'), $src = $tr.find('.ln-src');
-    $q.toggleClass('warn', q > +p.stock).attr('title', q > +p.stock ? 'More than stock in hand (' + p.stock + ')' : '');
+    $q.toggleClass('warn', q > +p.stock).attr('title', q > +p.stock ? 'More than stock in hand (' + fq(p.stock) + ')' : '');
     var belowCost = r > 0 && +p.cost > 0 && r < +p.cost, belowMin = r > 0 && +p.min_sale_price > 0 && r < +p.min_sale_price;
     $r.toggleClass('bad', belowCost || belowMin);
     if (belowCost) $src.addClass('bad').text('Below cost (Rs ' + fmt(p.cost) + ')');
@@ -357,13 +369,13 @@ if ($wr && ($w = $wr->fetch_assoc())) $DEFAULT_CLIENT = (int) $w['trans_acc_id']
   var discFromPct = false;
   function calc() {
     var sub = 0, qty = 0;
-    $lines.find('tr').each(function () { var x = calcLine($(this)); sub += x.t; qty += x.q; });
-    if (discFromPct) $('#smDisc').val(sub ? (sub * num($('#smDiscPct').val()) / 100).toFixed(2) : '');
-    var disc = num($('#smDisc').val()), gst = num($('#smGst').val()), net = Math.max(0, sub - disc + gst), rec = num($('#smRec').val());
-    var due = net - rec, prev = customer ? customer.balance : 0;
+    $lines.find('tr').each(function () { var x = calcLine($(this)); sub = rnd(sub + x.t, 2); qty = rnd(qty + x.q, 3); });
+    if (discFromPct) $('#smDisc').val(sub ? rnd(sub * num($('#smDiscPct').val()) / 100, 2).toFixed(2) : '');
+    var disc = rnd($('#smDisc').val(), 2), gst = rnd($('#smGst').val(), 2), net = Math.max(0, rnd(sub - disc + gst, 2)), rec = rnd($('#smRec').val(), 2);
+    var due = rnd(net - rec, 2), prev = customer ? customer.balance : 0;
     $('#smSub').text(fmt(sub)); $('#smNet').text('Rs ' + fmt(net)); $('#smDue').html(bal(due)); $('#smDue2').html(bal(due));
     $('#smPrev').html(customer ? bal(prev) : '—'); $('#smClose').html(customer ? bal(prev + due) : '—');
-    $('#siQtyTot').text(qty ? qty.toLocaleString() + ' units' : '');
+    $('#siQtyTot').text(qty ? fq(qty) + ' units' : '');
     $('#fSub').val(sub.toFixed(2)); $('#fDisc').val(disc ? disc.toFixed(2) : ''); $('#fGst').val(gst ? gst.toFixed(2) : '');
     $('#fNet').val(net.toFixed(2)); $('#fRec').val(rec ? rec.toFixed(2) : '');
   }
@@ -381,8 +393,8 @@ if ($wr && ($w = $wr->fetch_assoc())) $DEFAULT_CLIENT = (int) $w['trans_acc_id']
     var bad = null;
     $rows.each(function () {
       var $t = $(this);
-      if (num($t.find('.ln-qty').val()) <= 0) { bad = $t.find('.ln-qty'); return false; }
-      if (num($t.find('.ln-rate').val()) <= 0) { bad = $t.find('.ln-rate'); return false; }
+      if (rnd($t.find('.ln-qty').val(), 3) <= 0) { bad = $t.find('.ln-qty'); return false; }
+      if (rnd($t.find('.ln-rate').val(), 2) <= 0 || rnd($t.find('.ln-total').val(), 2) <= 0) { bad = $t.find('.ln-rate'); return false; }
     });
     if (bad) { toast('Enter a quantity and rate for every item', true); bad.focus().select(); return false; }
     if (num($('#fNet').val()) <= 0) { toast('Net total must be more than 0', true); return false; }

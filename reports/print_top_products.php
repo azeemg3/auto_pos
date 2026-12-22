@@ -284,7 +284,7 @@ tbody tr:hover {
                     <tr>
                         <td class="text-center"><?php echo $count++; ?></td>
                         <td><?php echo htmlspecialchars($row['product_name']); ?></td>
-                        <td class="text-right"><?php echo number_format($row['total_qty']); ?></td>
+                        <td class="text-right"><?php echo $cm->qty_fmt($row['total_qty']); ?></td>
                     </tr>
                     <?php
                 }
@@ -300,7 +300,7 @@ tbody tr:hover {
             <?php if($total_qty > 0): ?>
             <tr class="total-row">
                 <td colspan="2" class="text-right"><strong>TOTAL QUANTITY SOLD:</strong></td>
-                <td class="text-right"><strong><?php echo number_format($total_qty); ?></strong></td>
+                <td class="text-right"><strong><?php echo $cm->qty_fmt($total_qty); ?></strong></td>
             </tr>
             <?php endif; ?>
         </tbody>

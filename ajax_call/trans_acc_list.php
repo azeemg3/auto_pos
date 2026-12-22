@@ -34,17 +34,17 @@ foreach (['list_type', 'ser_trans_acc_type'] as $k) {
 $baseSql = $where ? ' WHERE ' . implode(' AND ', $where) : '';
 $total   = dt_scalar($db, 'SELECT COUNT(*) FROM trans_acc' . $baseSql, $types, $params);
 
-// Search box: name, type, city, area, description.
+// Search box: name, type, city, area, description, phone.
 if ($dt['search'] !== '') {
-    $where[] = '(trans_acc_name LIKE ? OR trans_acc_type LIKE ? OR city_name LIKE ? OR area_name LIKE ? OR trans_acc_address LIKE ?)';
+    $where[] = '(trans_acc_name LIKE ? OR trans_acc_type LIKE ? OR city_name LIKE ? OR area_name LIKE ? OR trans_acc_address LIKE ? OR trans_acc_phone LIKE ?)';
     $like = dt_like($dt['search']);
-    $types .= 'sssss';
-    array_push($params, $like, $like, $like, $like, $like);
+    $types .= 'ssssss';
+    array_push($params, $like, $like, $like, $like, $like, $like);
 }
 $whereSql = $where ? ' WHERE ' . implode(' AND ', $where) : '';
 $filtered = $dt['search'] === '' ? $total : dt_scalar($db, 'SELECT COUNT(*) FROM trans_acc' . $whereSql, $types, $params);
 
-$sql = 'SELECT trans_acc_id, trans_acc_name, trans_acc_type, city_name, area_name, amount, dr_cr, trans_acc_address
+$sql = 'SELECT trans_acc_id, trans_acc_name, trans_acc_type, city_name, area_name, amount, dr_cr, trans_acc_address, trans_acc_phone
         FROM trans_acc' . $whereSql . ' ORDER BY ' . $dt['order'] . ' LIMIT ?, ?';
 $res = dt_query($db, $sql, $types . 'ii', array_merge($params, [$dt['start'], $dt['length']]));
 
@@ -53,7 +53,7 @@ while ($row = $res->fetch_assoc()) {
     $id = (int) $row['trans_acc_id'];
     $data[] = [
         'DT_RowId' => 'acc_' . $id,
-        $h($row['trans_acc_name']),
+        $h($row['trans_acc_name']) . ($row['trans_acc_phone'] !== '' ? '<br><small class="text-muted"><i class="fa fa-phone"></i> ' . $h($row['trans_acc_phone']) . '</small>' : ''),
         $h($row['trans_acc_type']),
         $h($row['city_name']),
         $h($row['area_name']),

@@ -23,6 +23,7 @@ $rs  = function ($v) use ($cm) { return 'Rs ' . $cm->show_bal_format($v); };
 
 $clientName = $cm->u_value("trans_acc", "trans_acc_name", "trans_acc_id=" . (int) $row['client_id']);
 $clientAddr = $cm->u_value("trans_acc", "trans_acc_address", "trans_acc_id=" . (int) $row['client_id']);
+$clientPhone = $cm->u_value("trans_acc", "trans_acc_phone", "trans_acc_id=" . (int) $row['client_id']);
 $cashier    = $cm->u_value("user", "name", "id=" . (int) $row['userId']);
 $invDate    = $row['date_time'] ? date('Y-m-d', strtotime($row['date_time'])) : $row['sale_date'];
 
@@ -58,7 +59,8 @@ $totalBalance = $prevBalance + $balance;
 // amounts the customer owes show as "Rs 1,000.00"; money we owe them (advance) as "Rs 1,000.00 (Advance)"
 $rsBal = function ($v) use ($rs) { return $rs($v) . ($v < -0.004 ? ' (Advance)' : ''); };
 $autoPrint = $loggedIn && !isset($_GET['noprint']) && !isset($_GET['share']);
-$waPhone = $cm->wa_phone($clientAddr) ?: $cm->wa_phone($clientName);
+// WhatsApp number box: the customer's saved phone first, else a number written in their description/name.
+$waPhone = $cm->wa_phone($clientPhone) ?: $cm->wa_phone($clientAddr) ?: $cm->wa_phone($clientName);
 $waShow = $waPhone ? '0' . substr($waPhone, 2) : '';
 $shareInfo = [
     'id'       => $invId,

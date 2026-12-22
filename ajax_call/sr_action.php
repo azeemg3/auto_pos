@@ -59,7 +59,7 @@ function invoice_state($db, $sId) {
                         FROM stock_details sd JOIN sale_return r ON r.sr_id = sd.sr_id
                         WHERE r.s_id = ? AND sd.type = 'r'
                         GROUP BY sd.product_id, sd.rate", 'i', [$sId]) as $r) {
-        $ret[key_of($r['product_id'], $r['rate'])] = (int) $r['qty'];
+        $ret[key_of($r['product_id'], $r['rate'])] = round((float) $r['qty'], 3);
     }
 
     $linesTotal = 0; $items = [];
@@ -75,9 +75,9 @@ function invoice_state($db, $sId) {
             'rate'       => (float) $s['rate'],
             'p_rate'     => (float) $s['p_rate'],
             'batch'      => (string) $s['batch'],
-            'sold'       => (int) $s['qty'],
+            'sold'       => round((float) $s['qty'], 3),
             'returned'   => $returned,
-            'returnable' => max(0, (int) $s['qty'] - $returned),
+            'returnable' => max(0, round((float) $s['qty'] - $returned, 3)),
         ];
     }
     // Invoice-level discount / tax spread over the items: credit = items value x factor.
@@ -115,10 +115,10 @@ try {
 
     $want = [];
     foreach ((isset($_POST['items']) && is_array($_POST['items']) ? $_POST['items'] : []) as $it) {
-        $qty = isset($it['qty']) ? (int) $it['qty'] : 0;
+        $qty = isset($it['qty']) ? round((float) str_replace(',', '', (string) $it['qty']), 3) : 0;   // decimal qty allowed (2.5)
         if ($qty <= 0) continue;
         $k = key_of(isset($it['product_id']) ? $it['product_id'] : 0, isset($it['rate']) ? $it['rate'] : 0);
-        $want[$k] = (isset($want[$k]) ? $want[$k] : 0) + $qty;
+        $want[$k] = round((isset($want[$k]) ? $want[$k] : 0) + $qty, 3);
     }
     if (!$want) out(['ok' => false, 'msg' => 'Enter a return quantity for at least one item.'], 422);
 
@@ -135,7 +135,7 @@ try {
     foreach ($want as $k => $qty) {
         if (!isset($byKey[$k])) { $db->rollback(); out(['ok' => false, 'msg' => 'One of the items is not on this invoice. Reload the page and try again.'], 422); }
         $it = $byKey[$k];
-        if ($qty > $it['returnable']) {
+        if ($qty > $it['returnable'] + 0.0005) {
             $db->rollback();
             out(['ok' => false, 'msg' => '"' . $it['name'] . '": only ' . $it['returnable'] . ' can be returned (sold ' . $it['sold'] . ', already returned ' . $it['returned'] . ').'], 422);
         }
@@ -158,7 +158,7 @@ try {
                          sale_date, date_time, type, si_id, pi_id, sr_id, trans_code)
                          VALUES (?, ?, ?, ?, ?, 0, ?, ?, '', ?, NOW(), 'r', 0, 0, ?, ?)");
     foreach ($lines as $l) {
-        $ins->bind_param('isddidisii', $l['product_id'], $l['batch'], $l['rate'], $l['p_rate'], $l['qty'], $l['total'], $uid, $date, $srId, $code);
+        $ins->bind_param('isddddisii', $l['product_id'], $l['batch'], $l['rate'], $l['p_rate'], $l['qty'], $l['total'], $uid, $date, $srId, $code);
         $ins->execute();
     }
 
@@ -176,7 +176,7 @@ try {
 
     $db->commit();
     out(['ok' => true, 'sr_id' => $srId, 'net_total' => $net, 'refund' => $refund,
-         'msg' => 'Return #' . $cm->serial($srId) . ' saved. ' . array_sum(array_column($lines, 'qty')) . ' item(s) back in stock, '
+         'msg' => 'Return #' . $cm->serial($srId) . ' saved. ' . $cm->qty_fmt(array_sum(array_column($lines, 'qty'))) . ' item(s) back in stock, '
                 . number_format($net, 2) . ' credited to ' . $client . ($refund > 0 ? ', ' . number_format($refund, 2) . ' paid back in cash.' : '.')]);
 } catch (Throwable $e) {
     try { $db->rollback(); } catch (Throwable $ignore) {}

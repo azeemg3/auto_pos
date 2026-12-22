@@ -106,7 +106,7 @@ document.title='Sale Invoice';
    <div class="col-md-2">
      <div class="form-group">
        <label>Rate</label>
-       <input type="number" name="rate[]" class="form-control input-sm rate" placeholder="Product Rate" 
+       <input type="text" inputmode="decimal" name="rate[]" class="form-control input-sm rate" placeholder="Product Rate"
        value="<?php echo $pRow['rate'] ?>">
      </div>
    </div>
@@ -114,7 +114,7 @@ document.title='Sale Invoice';
    <div class="col-md-1">
      <div class="form-group">
        <label>Qty</label>
-       <input type="text" name="qty[]" class="form-control input-sm qty" placeholder="Qty" value="<?php echo $pRow['qty'] ?>">
+       <input type="text" inputmode="decimal" name="qty[]" class="form-control input-sm qty" placeholder="Qty" value="<?php echo $cm->qty_fmt($pRow['qty'], '') ?>">
      </div>
    </div>
    <!--col-md-1-->

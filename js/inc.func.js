@@ -469,23 +469,32 @@ $(document).on('click','.remove',function() {
 	rec=$("#receive").val();
 	$("#balance").val(Number(net_total)-Number(rec));
 });*/
+/* Round half away from zero to d places without float drift (2.5 x 33.33 -> 83.33, same as PHP round()). */
+function round_dp(n, d)
+{
+	n=Number(String(n==null?'':n).replace(/,/g,''));
+	if(!isFinite(n)) return 0;
+	var s=n<0?-1:1, v=Math.round(+(+Math.abs(n).toPrecision(15)+'e'+d));
+	return isFinite(v) ? s*(+(v+'e-'+d)) : s*Math.round(Math.abs(n)*Math.pow(10,d))/Math.pow(10,d);
+}
 function st()
 {
 	var sum=0;
 	$(".total").each(function(){
-		sum+=Number($(this).val());		
+		sum=round_dp(sum+round_dp($(this).val(),2),2);
 	});
-	$("#sub_total").val(sum);
-	$("#net_total").val(sum);
+	$("#sub_total").val(sum.toFixed(2));
+	$("#net_total").val(sum.toFixed(2));
 }
 $(document).on('change','.parentRemove',function() {
 	var sum=0;
 	g=$(this);
 	$(this).each(function(){
-		qty=$(this).find(".qty").val();
-		rate=g.find(".rate").val();
-		total=Number(rate)*Number(qty);
-		g.find(".total").val(total);		
+		// decimal qty (2.5) and rate (120.50) allowed
+		qty=round_dp($(this).find(".qty").val(),3);
+		rate=round_dp(g.find(".rate").val(),2);
+		total=round_dp(rate*qty,2);
+		g.find(".total").val(total ? total.toFixed(2) : '');
 	});
 	st();
 });
@@ -678,6 +687,7 @@ function edit_trans_acc(id)
 			$("#transacc select[name$='dr_cr']").val(data.dr_cr);
 			$("#transacc input[name$='amount']").val(data.amount);
 			$("#transacc input[name$='trans_acc_address']").val(data.trans_acc_address);
+			$("#transacc input[name$='trans_acc_phone']").val(data.trans_acc_phone || '');
 			$("#transacc select[name$='city_name']").val(data.city_name);
 			$("#transacc select[name$='area_name']").val(data.area_name);
 		}

@@ -124,6 +124,9 @@ $sId = isset($_GET['id']) ? (int) $_GET['id'] : 0;
   var esc = function (s) { return $('<div>').text(s == null ? '' : String(s)).html(); };
   var num = function (v) { v = parseFloat(String(v || '').replace(/,/g, '')); return isFinite(v) ? v : 0; };
   var fmt = function (n) { return (Math.round(num(n) * 100) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+  /* Decimal quantities (2.5 kg) are allowed: round to 3 places like the server, show without trailing zeros. */
+  var r3 = function (n) { n = num(n); var v = Math.round(+(+Math.abs(n).toPrecision(15) + 'e3')); return (n < 0 ? -1 : 1) * (isFinite(v) ? +(v + 'e-3') : Math.round(Math.abs(n) * 1000) / 1000); };
+  var fq = function (n) { return r3(n).toLocaleString('en-US', { maximumFractionDigits: 3 }); };
   var pad = function (n) { return n < 10 ? '00' + n : String(n); };
 
   function fail(msg) { $('#srLoading, #srMain').hide(); $('#srErrorTxt').text(msg); $('#srError').show(); }
@@ -138,7 +141,7 @@ $sId = isset($_GET['id']) ? (int) $_GET['id'] : 0;
   function render(r) {
     state = r; factor = r.factor || 1;
     var inv = r.invoice, left = 0, returnedVal = 0;
-    r.items.forEach(function (it) { left += it.returnable; });
+    r.items.forEach(function (it) { left = r3(left + it.returnable); });
     r.returns.forEach(function (x) { returnedVal += num(x.net_total); });
 
     $('#srInfo').html(
@@ -157,7 +160,7 @@ $sId = isset($_GET['id']) ? (int) $_GET['id'] : 0;
         '<td class="r hide-sm">' + it.sold + '</td>' +
         '<td class="r hide-sm">' + (it.returned ? '<span class="tag ret">' + it.returned + '</span>' : '<span class="text-muted">0</span>') + '</td>' +
         '<td class="r">' + (full ? '<span class="tag">All returned</span>' :
-          '<div class="sr-qty"><input type="number" min="0" max="' + it.returnable + '" step="1" placeholder="0" data-i="' + i + '" title="Up to ' + it.returnable + '">' +
+          '<div class="sr-qty"><input type="number" min="0" max="' + it.returnable + '" step="any" placeholder="0" data-i="' + i + '" title="Up to ' + it.returnable + '">' +
           '<button type="button" data-max="' + i + '">All ' + it.returnable + '</button></div>') + '</td>' +
         '<td class="r ln-v">—</td></tr>';
     });
@@ -171,7 +174,7 @@ $sId = isset($_GET['id']) ? (int) $_GET['id'] : 0;
       h = '<div class="table-responsive" style="border:0;margin:0"><table class="sr-lines"><thead><tr><th>Return #</th><th>Date</th><th class="r">Qty</th>' +
           '<th class="r">Credited</th><th class="r">Cash back</th><th class="hide-sm">Notes</th><th class="hide-sm">By</th><th></th></tr></thead><tbody>';
       r.returns.forEach(function (x) {
-        h += '<tr id="ret' + x.sr_id + '"><td><b>#' + pad(+x.sr_id) + '</b></td><td>' + esc(x.return_date) + '</td><td class="r">' + (x.qty || 0) + '</td>' +
+        h += '<tr id="ret' + x.sr_id + '"><td><b>#' + pad(+x.sr_id) + '</b></td><td>' + esc(x.return_date) + '</td><td class="r">' + fq(x.qty || 0) + '</td>' +
              '<td class="r">' + fmt(x.net_total) + '</td><td class="r">' + fmt(x.refund) + '</td>' +
              '<td class="hide-sm">' + esc(x.notes || '') + '</td><td class="hide-sm">' + esc(x.user_name || '') + '</td>' +
              '<td class="r"><button type="button" class="btn btn-default btn-xs" data-undo="' + x.sr_id + '" title="Undo this return"><i class="fa fa-trash"></i> Undo</button></td></tr>';
@@ -191,10 +194,10 @@ $sId = isset($_GET['id']) ? (int) $_GET['id'] : 0;
     if (!state) return;
     var sub = 0, qty = 0, bad = false;
     $('#srLines input[data-i]').each(function () {
-      var it = state.items[$(this).data('i')], q = Math.floor(num(this.value)), $tr = $(this).closest('tr');
-      var over = q > it.returnable || q < 0 || (this.value !== '' && num(this.value) !== q);
+      var it = state.items[$(this).data('i')], q = r3(this.value), $tr = $(this).closest('tr');
+      var over = q > it.returnable || q < 0 || (this.value !== '' && Math.abs(num(this.value) - q) > 1e-9);
       $(this).toggleClass('bad', over); bad = bad || over;
-      if (q > 0 && !over) { sub += q * it.rate; qty += q; }
+      if (q > 0 && !over) { sub += q * it.rate; qty = r3(qty + q); }
       $tr.toggleClass('on', q > 0).find('.ln-v').text(q > 0 && !over ? fmt(q * it.rate) : '—');
     });
     var net = Math.round(sub * factor * 100) / 100, refund = num($('#smRefund').val());
@@ -203,7 +206,7 @@ $sId = isset($_GET['id']) ? (int) $_GET['id'] : 0;
       ? 'Invoice discount / tax applied proportionally (' + (factor < 1 ? '−' : '+') + fmt(Math.abs(net - sub)) + ').' : '');
     $('#smRefund').toggleClass('bad', refund > net + 0.001);
     $('#smBal').text(fmt(Math.max(0, net - refund)));
-    $('#srQtyTot').text(qty ? qty + ' item' + (qty > 1 ? 's' : '') + ' selected' : '');
+    $('#srQtyTot').text(qty ? fq(qty) + ' item' + (qty > 1 ? 's' : '') + ' selected' : '');
     return { net: net, qty: qty, refund: refund, bad: bad };
   }
 
@@ -222,12 +225,12 @@ $sId = isset($_GET['id']) ? (int) $_GET['id'] : 0;
 
     var data = { action: 'save', s_id: S_ID, return_date: $('[name=return_date]').val(), refund: c.refund, notes: $('#srNotes').val() }, n = 0;
     $('#srLines input[data-i]').each(function () {
-      var q = Math.floor(num(this.value)); if (q <= 0) return;
+      var q = r3(this.value); if (q <= 0) return;
       var it = state.items[$(this).data('i')];
       data['items[' + n + '][product_id]'] = it.product_id; data['items[' + n + '][rate]'] = it.rate; data['items[' + n + '][qty]'] = q; n++;
     });
 
-    confirmBox({ title: 'Return ' + c.qty + ' item' + (c.qty > 1 ? 's' : '') + '?',
+    confirmBox({ title: 'Return ' + fq(c.qty) + ' item' + (c.qty > 1 ? 's' : '') + '?',
                  message: 'They go back into stock. ' + fmt(c.net) + ' is credited to the customer' + (c.refund ? ' and ' + fmt(c.refund) + ' is paid back in cash.' : '.'),
                  ok: 'Save return' }, function () {
       var $b = $('#srSave').prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> Saving…');

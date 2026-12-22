@@ -345,11 +345,13 @@ class crm {
             'Operations' => [
                 ['label' => 'Sale Management', 'icon' => 'fa-shopping-cart', 'color' => '#22c55e', 'items' => [
                     ['New Sale Invoice', 'sale_invoice', 'fa-plus-circle'],
-                    ['Sale Invoices', 'invList', 'fa-file-text-o', ['edit_si', 'sale_return']],
+                    ['Sale Invoices', 'invList', 'fa-file-text-o', ['edit_si']],
+                    ['Sale Returns', 'sale_returns', 'fa-undo', ['sale_return']],
                 ]],
                 ['label' => 'Purchase Management', 'icon' => 'fa-truck', 'color' => '#f59e0b', 'items' => [
                     ['New Purchase Invoice', 'purchase', 'fa-plus-circle'],
                     ['Purchase Invoices', 'purchaseList', 'fa-file-text-o', ['edit_pi']],
+                    ['Purchase Returns', 'purchase_returns', 'fa-reply', ['purchase_return']],
                 ]],
                 ['label' => 'Inventory', 'icon' => 'fa-cubes', 'color' => '#38bdf8', 'items' => [
                     ['Products', 'products', 'fa-cube'],
@@ -484,7 +486,10 @@ class crm {
             'invList'          => ['Sale Invoices', 'Search, view and print sale invoices'],
             'edit_si'          => ['Edit Sale Invoice', 'Update items, rates and payment on an invoice'],
             'sale_return'      => ['Sale Return', 'Take back items from an invoice: they go back into stock and the customer is credited'],
+            'sale_returns'     => ['Sale Returns', 'Every item customers brought back, with the credit and cash refunded'],
             'purchase'         => ['New Purchase Invoice', 'Record stock bought from a vendor'],
+            'purchase_return'  => ['Purchase Return', 'Send items back to the vendor: they leave stock and the vendor balance goes down'],
+            'purchase_returns' => ['Purchase Returns', 'Every item sent back to vendors, with the amount adjusted and cash received back'],
             'purchaseList'     => ['Purchase Invoices', 'Search, view and print purchase invoices'],
             'edit_pi'          => ['Edit Purchase Invoice', 'Update items, rates and payment on a purchase'],
             'brands'           => ['Brands', 'Manage the brands your products belong to'],
@@ -587,6 +592,22 @@ class crm {
 	function show_bal_format($bal)
 	{
 		return number_format(abs($bal), 2);
+	}
+	/** Quantity for display: up to 3 decimals, no trailing zeros (10.000 -> "10", 2.500 -> "2.5", 1234.5 -> "1,234.5"). */
+	function qty_fmt($q, $sep = ',')
+	{
+		$s = number_format(round((float) $q, 3), 3, '.', $sep);
+		return rtrim(rtrim($s, '0'), '.');
+	}
+	/** Quantity from user input: decimal, max 3 places (accepts "1,250.5"). */
+	function qty_in($q)
+	{
+		return round((float) str_replace(',', '', (string) $q), 3);
+	}
+	/** Money / rate from user input: decimal, 2 places (accepts "1,250.50"). */
+	function money_in($v)
+	{
+		return round((float) str_replace(',', '', (string) $v), 2);
 	}
 	function dr_balance($bal)
 	{
@@ -1301,6 +1322,20 @@ class crm {
 			$db = $this->db();
 			$ok = (bool) $db->query("SHOW TABLES LIKE 'sale_return'")->num_rows
 			   && (bool) $db->query("SHOW COLUMNS FROM stock_details LIKE 'sr_id'")->num_rows;
+		}
+		return $ok;
+	}
+	/**
+	 * True once migrations/2026_12_15_purchase_returns.sql has been run on this database
+	 * (purchase_return table + stock_details.pr_id).
+	 */
+	public function has_purchase_returns()
+	{
+		static $ok = null;
+		if ($ok === null) {
+			$db = $this->db();
+			$ok = (bool) $db->query("SHOW TABLES LIKE 'purchase_return'")->num_rows
+			   && (bool) $db->query("SHOW COLUMNS FROM stock_details LIKE 'pr_id'")->num_rows;
 		}
 		return $ok;
 	}

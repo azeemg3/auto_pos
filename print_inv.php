@@ -74,7 +74,7 @@ table {
       <td width="5%" align="center" style="border:1px solid #E7E4E4;"><?php echo $count++; ?></td>
       <td style="width: 50%; border: 1px solid #E7E4E4"><?php echo $cm->u_value("products","product_name", "product_id=".$sRow['product_id']."")  ?></td>
       <td width="10%" align="center" style="border:1px solid lightgray;"><?php echo $sRow['rate'] ?></td>
-      <td width="5%" align="center" style="border:1px solid #E7E4E4;"><?php echo $sRow['qty'];?></td>
+      <td width="5%" align="center" style="border:1px solid #E7E4E4;"><?php echo $cm->qty_fmt($sRow['qty']);?></td>
       <td width="10%" align="right" style="border:1px solid #E7E4E4;"><?php echo $cm->show_bal_format($sRow['qty']*$sRow['rate']) ?></td>
     </tr>
     <?php } ?>

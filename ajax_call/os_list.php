@@ -47,7 +47,7 @@ while ($row = $res->fetch_assoc()) {
         ++$n,
         $h($row['product_name']),
         $h($row['rate']),
-        $h($row['qty']),
+        $h($cm->qty_fmt($row['qty'])),
         $cm->action_btn('Edit', 'fa-edit', ['onclick' => 'edit_opeining_stock(' . (int) $row['stock_id'] . ')']),
     ];
 }

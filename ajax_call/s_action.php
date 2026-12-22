@@ -22,14 +22,18 @@ if(isset($_POST) && !empty($_POST['client_id']))
 	$tb=0;
 	for($i=0; $i<$tp; $i++)
 	{
-		$pRate=$cm->u_value("products", "purchase_price", "product_id=".$_POST['product_id'][$i]."");
-		$batch=$cm->u_value("products", "batch", "product_id=".$_POST['product_id'][$i]."");
-		//$tb+=$pRate*($_POST['bonus_qty'][$i]);
-		if(!empty($_POST['product_id'][$i]) && !empty($_POST['total'][$i]))
+		// Decimal qty (2.5 kg) and rate (120.50) are allowed; total is recomputed so it always equals qty x rate.
+		$lnPid  = (int) $_POST['product_id'][$i];
+		$lnQty  = $cm->qty_in(isset($_POST['qty'][$i]) ? $_POST['qty'][$i] : 0);
+		$lnRate = $cm->money_in(isset($_POST['rate'][$i]) ? $_POST['rate'][$i] : 0);
+		$lnTot  = round($lnQty * $lnRate, 2);
+		if($lnPid > 0 && $lnQty > 0 && $lnTot > 0)
 		{
-			$cm->insertData_multi("stock_details", "product_id, rate, qty, total, userId, sale_date, date_time, type, 
+			$pRate=$cm->u_value("products", "purchase_price", "product_id=".$lnPid."");
+			$batch=$cm->u_value("products", "batch", "product_id=".$lnPid."");
+			$cm->insertData_multi("stock_details", "product_id, rate, qty, total, userId, sale_date, date_time, type,
 			si_id, trans_code, p_rate, batch",
-			"'".$_POST['product_id'][$i]."', '".$_POST['rate'][$i]."', '".$_POST['qty'][$i]."','".$_POST['total'][$i]."',
+			"'".$lnPid."', '".$lnRate."', '".$lnQty."','".$lnTot."',
 			".$_SESSION['sessionId'].", '".$_POST['sale_date']."',NOW(), 's',".$si_id.",".$cm->trans_code().", 
 			'".$pRate."', '".$batch."'");
 		}

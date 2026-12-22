@@ -56,6 +56,12 @@ try {
 				$run("DELETE sd FROM stock_details sd JOIN sale_return r ON r.sr_id = sd.sr_id WHERE r.s_id = ? AND sd.type = 'r'", 'i', $id);
 				if ($n = $run('DELETE FROM sale_return WHERE s_id = ?', 'i', $id)) $msg .= " Its $n return(s) were cancelled as well.";
 			}
+			if (!$sale && $cm->has_purchase_returns()) {
+				// Returns to the vendor against this purchase go with it.
+				$run("UPDATE trans t JOIN purchase_return r ON r.trans_code = t.trans_code SET t.status = 'cancel' WHERE r.p_id = ?", 'i', $id);
+				$run("DELETE sd FROM stock_details sd JOIN purchase_return r ON r.pr_id = sd.pr_id WHERE r.p_id = ? AND sd.type = 'v'", 'i', $id);
+				if ($n = $run('DELETE FROM purchase_return WHERE p_id = ?', 'i', $id)) $msg .= " Its $n return(s) were cancelled as well.";
+			}
 			break;
 
 		case 'saleRet':
@@ -65,6 +71,15 @@ try {
 			$run("DELETE FROM stock_details WHERE sr_id = ? AND type = 'r'", 'i', $id);
 			$run('DELETE FROM sale_return WHERE sr_id = ?', 'i', $id);
 			$msg = "Return #$id on invoice #{$row[1]} undone. The items are out of stock again and its ledger entries were cancelled.";
+			break;
+
+		case 'purRet':
+			$row = $one('SELECT trans_code, p_id FROM purchase_return WHERE pr_id = ?', 'i', $id);
+			if (!$row) { $db->rollback(); reply(false, 'This return no longer exists. It may already have been undone.', 404); }
+			$run("UPDATE trans SET status = 'cancel' WHERE trans_code = ?", 's', $row[0]);
+			$run("DELETE FROM stock_details WHERE pr_id = ? AND type = 'v'", 'i', $id);
+			$run('DELETE FROM purchase_return WHERE pr_id = ?', 'i', $id);
+			$msg = "Purchase return #$id on purchase invoice #{$row[1]} undone. The items are back in stock and its ledger entries were cancelled.";
 			break;
 
 		case 'trans':

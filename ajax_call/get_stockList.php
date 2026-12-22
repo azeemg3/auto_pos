@@ -38,12 +38,14 @@ $sql = "SELECT
     COALESCE(os.qty, 0)
       + COALESCE(SUM(CASE WHEN sd.pi_id > 0 THEN sd.qty ELSE 0 END), 0)
       - COALESCE(SUM(CASE WHEN sd.si_id > 0 THEN sd.qty ELSE 0 END), 0)
-      + COALESCE(SUM(CASE WHEN sd.type = 'r' THEN sd.qty ELSE 0 END), 0) AS rem_qty,
+      + COALESCE(SUM(CASE WHEN sd.type = 'r' THEN sd.qty ELSE 0 END), 0)
+      - COALESCE(SUM(CASE WHEN sd.type = 'v' THEN sd.qty ELSE 0 END), 0) AS rem_qty,
     COALESCE(AVG(CASE WHEN sd.pi_id > 0 THEN sd.rate ELSE NULL END), 0) AS avg_purchase_rate,
     (COALESCE(os.qty, 0)
       + COALESCE(SUM(CASE WHEN sd.pi_id > 0 THEN sd.qty ELSE 0 END), 0)
       - COALESCE(SUM(CASE WHEN sd.si_id > 0 THEN sd.qty ELSE 0 END), 0)
-      + COALESCE(SUM(CASE WHEN sd.type = 'r' THEN sd.qty ELSE 0 END), 0))
+      + COALESCE(SUM(CASE WHEN sd.type = 'r' THEN sd.qty ELSE 0 END), 0)
+      - COALESCE(SUM(CASE WHEN sd.type = 'v' THEN sd.qty ELSE 0 END), 0))
       * COALESCE(AVG(CASE WHEN sd.pi_id > 0 THEN sd.rate ELSE NULL END), 0) AS stock_value
 FROM products p
 INNER JOIN opening_stock os ON p.product_id = os.product_id
@@ -60,7 +62,7 @@ while ($row = $res->fetch_assoc()) {
         ++$n,
         $h($row['product_name']),
         'N/A',
-        $h($row['rem_qty']),
+        $h($cm->qty_fmt($row['rem_qty'])),
         number_format((float) $row['stock_value'], 2),
     ];
 }

@@ -48,7 +48,7 @@ while($row = $result->fetch_assoc())
 			<tr>
 				<td>'.$count++.'</td>
 				<td>'.$row['product_name'].'</td>
-				<td>'.number_format($row['total_qty']).'</td>
+				<td>'.$cm->qty_fmt($row['total_qty']).'</td>
 			</tr>
 		';
 }

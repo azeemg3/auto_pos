@@ -23,6 +23,7 @@ $rs  = function ($v) use ($cm) { return 'Rs ' . $cm->show_bal_format($v); };
 $cid        = (int) $row['client_id'];
 $clientName = (string) $cm->u_value('trans_acc', 'trans_acc_name', 'trans_acc_id=' . $cid);
 $clientAddr = (string) $cm->u_value('trans_acc', 'trans_acc_address', 'trans_acc_id=' . $cid);
+$clientPhone = (string) $cm->u_value('trans_acc', 'trans_acc_phone', 'trans_acc_id=' . $cid);
 $invDate    = $row['date_time'] ? date('Y-m-d', strtotime($row['date_time'])) : $row['sale_date'];
 
 // ---- items (show the first 15, then a count) ----
@@ -70,6 +71,7 @@ $text = implode("\n", $m);
 
 // ---- who to send to ----
 $phone = isset($_GET['phone']) ? $cm->wa_phone($_GET['phone']) : '';
+if ($phone === '') $phone = $cm->wa_phone($clientPhone);
 if ($phone === '') $phone = $cm->wa_phone($clientAddr);
 if ($phone === '') $phone = $cm->wa_phone($clientName);
 

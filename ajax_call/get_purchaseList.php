@@ -21,6 +21,7 @@ if (empty($_SESSION['sessionId'])) {
 }
 
 $db   = $cm->db();
+$hasReturns = $cm->has_purchase_returns(); // purchase returns need migrations/2026_12_15_purchase_returns.sql
 $h    = function ($v) { return htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8'); };
 $from = ' FROM purchase_invoice p LEFT JOIN trans_acc t ON t.trans_acc_id = p.vendor_id';
 
@@ -64,6 +65,7 @@ while ($row = $res->fetch_assoc()) {
             ['label' => 'View items',     'icon' => 'fa-eye',     'onclick' => "purchase_invoice_view($id)"],
             ['label' => 'Print invoice',  'icon' => 'fa-print',   'href' => "print_purInv?invId=$id", 'target' => '_blank'],
             ['label' => 'Edit invoice',   'icon' => 'fa-edit',    'href' => "edit_pi?id=$id", 'divider' => true],
+            $hasReturns ? ['label' => 'Return items to vendor', 'icon' => 'fa-reply', 'href' => "purchase_return?id=$id", 'color' => '#ea580c'] : null,
             ['label' => 'Delete invoice', 'icon' => 'fa-trash-o', 'onclick' => "del_rec('$id', 'purInv', '')", 'danger' => true, 'divider' => true],
         ]),
     ];

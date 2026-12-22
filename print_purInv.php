@@ -83,7 +83,7 @@ table{ font-size:12px;}
             <td><?php echo $cm->u_value("products","product_name", "product_id=".$sRow['product_id']."")  ?></td>
             <td></td>
             <td><?php echo $sRow['rate'] ?></td>
-            <td><?php echo $sRow['qty'];if($sRow['bonus_qty']>0) echo '+' .$sRow['bonus_qty'] ?></td>
+            <td><?php echo $cm->qty_fmt($sRow['qty']);if($sRow['bonus_qty']>0) echo '+' .$cm->qty_fmt($sRow['bonus_qty']) ?></td>
             <td><?php echo $cm->show_bal_format($sRow['qty']*$sRow['rate']) ?></td>
         </tr>
 <?php } ?>

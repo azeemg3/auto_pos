@@ -22,7 +22,9 @@ $cm->get_header("");
 $opening_qty=$cm->u_total("opening_stock","qty","1");
 $purchased_qty=$cm->u_total("stock_details","qty","pi_id!=''");
 $sold_qty=$cm->u_total("stock_details","qty","si_id!=''");
-$rem_qty=$opening_qty+$purchased_qty-$sold_qty;
+$sale_ret_qty=$cm->u_total("stock_details","qty","type='r'");  // sale returns come back into stock
+$pur_ret_qty=$cm->u_total("stock_details","qty","type='v'");   // purchase returns go back to the vendor
+$rem_qty=$opening_qty+$purchased_qty-$sold_qty+$sale_ret_qty-$pur_ret_qty;
 $avg_price=$cm->u_value("stock_details","avg(rate)","pi_id!=''");
 $total=$rem_qty*$avg_price;
 ?>

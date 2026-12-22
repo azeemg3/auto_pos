@@ -193,7 +193,7 @@ $ticks = []; for ($t = 0; $t <= $niceMax + 1; $t += $niceMax / 4) $ticks[] = $t;
             <li><span class="db-rank"><?= $i + 1 ?></span>
               <div class="nm"><div title="<?= $e($t['product_name']) ?>"><?= $e($t['product_name']) ?></div>
                 <div class="db-meter"><i style="width:<?= round($t['q'] / $tq * 100) ?>%"></i></div></div>
-              <div class="v"><?= number_format($t['q']) ?><br><small class="text-muted" style="font-weight:500">units</small></div></li>
+              <div class="v"><?= $cm->qty_fmt($t['q']) ?><br><small class="text-muted" style="font-weight:500">units</small></div></li>
           <?php endforeach; if (!$top): ?>
             <li class="text-muted">No items sold in this month.</li>
           <?php endif; ?>

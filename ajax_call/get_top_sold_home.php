@@ -35,13 +35,13 @@ if($result->num_rows === 0){
 
 $count = 1; $total=0; $out='';
 while($row = $result->fetch_assoc()){
-  $total += (int)$row['qty_sold'];
+  $total += (float)$row['qty_sold'];
   $badgeClass = $count===1 ? 'label-danger' : ($count<=3 ? 'label-warning' : 'label-success');
   $out .= '<li class="item">'
         .'<div class="product-img"><span class="badge '.$badgeClass.'" style="background:#3c8dbc;">'.$count.'</span></div>'
         .'<div class="product-info">'
         .'<span class="product-title">'.htmlspecialchars($row['product_name'])
-        .'<span class="label '.$badgeClass.' pull-right">'.number_format($row['qty_sold']).'</span></span>'
+        .'<span class="label '.$badgeClass.' pull-right">'.$cm->qty_fmt($row['qty_sold']).'</span></span>'
         .'<span class="product-description">Total units sold</span>'
         .'</div>'
         .'</li>';

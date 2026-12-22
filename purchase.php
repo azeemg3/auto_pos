@@ -84,14 +84,14 @@ document.title='Transaction A/C';
    <div class="col-md-2">
      <div class="form-group">
        <label>Rate</label>
-       <input type="number" name="rate[]" class="form-control input-sm rate" placeholder="Product Rate">
+       <input type="text" inputmode="decimal" name="rate[]" class="form-control input-sm rate" placeholder="Product Rate">
      </div>
    </div>
    <!--col-md-2-->
    <div class="col-md-2">
      <div class="form-group">
        <label>Qty</label>
-       <input type="number" name="qty[]" class="form-control input-sm qty" placeholder="Qty">
+       <input type="text" inputmode="decimal" name="qty[]" class="form-control input-sm qty" placeholder="Qty">
      </div>
    </div>
    <!--col-md-1-->

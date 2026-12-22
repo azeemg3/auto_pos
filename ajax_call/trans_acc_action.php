@@ -29,6 +29,7 @@ if ($isSave) {
 	$city = trim($_POST['city_name'] ?? '');
 	$area = trim($_POST['area_name'] ?? '');
 	$addr = trim($_POST['trans_acc_address'] ?? '');
+	$phone = trim(preg_replace('/\s+/', ' ', $_POST['trans_acc_phone'] ?? ''));
 
 	if (!in_array($type, $TYPES, true)) {
 		$code = 'Please select an A/C type.';
@@ -47,13 +48,13 @@ if ($isSave) {
 				if ($id === 0) {
 					$uid = (int) $_SESSION['sessionId'];
 					$st = $db->prepare("INSERT INTO trans_acc
-						(trans_acc_type, trans_acc_name, city_name, area_name, trans_acc_address, dr_cr, amount, create_date, status, userId)
-						VALUES (?, ?, ?, ?, ?, ?, ?, NOW(), 'active', ?)");
-					$st->bind_param('sssssssi', $type, $name, $city, $area, $addr, $drcr, $amt, $uid);
+						(trans_acc_type, trans_acc_name, city_name, area_name, trans_acc_address, trans_acc_phone, dr_cr, amount, create_date, status, userId)
+						VALUES (?, ?, ?, ?, ?, ?, ?, ?, NOW(), 'active', ?)");
+					$st->bind_param('ssssssssi', $type, $name, $city, $area, $addr, $phone, $drcr, $amt, $uid);
 				} else {
 					$st = $db->prepare('UPDATE trans_acc SET trans_acc_type = ?, trans_acc_name = ?, city_name = ?, area_name = ?,
-						trans_acc_address = ?, dr_cr = ?, amount = ? WHERE trans_acc_id = ?');
-					$st->bind_param('sssssssi', $type, $name, $city, $area, $addr, $drcr, $amt, $id);
+						trans_acc_address = ?, trans_acc_phone = ?, dr_cr = ?, amount = ? WHERE trans_acc_id = ?');
+					$st->bind_param('ssssssssi', $type, $name, $city, $area, $addr, $phone, $drcr, $amt, $id);
 				}
 				$st->execute();
 				$code = '1';
