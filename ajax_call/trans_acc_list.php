@@ -25,9 +25,11 @@ $db    = $cm->db();
 $h     = function ($v) { return htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8'); };
 // Any DB error (e.g. a migration not run on this server) comes back as a readable message instead of a blank 500.
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
-set_exception_handler(function ($e) use ($dt) {
+set_exception_handler(function ($e) use ($dt, $db) {
     error_log('trans_acc_list: ' . $e->getMessage());
-    dt_output($dt, 0, 0, [], 'Could not load accounts: ' . $e->getMessage());
+    $dbName = '';
+    try { $r = $db->query('SELECT DATABASE()'); $dbName = $r ? (string) $r->fetch_row()[0] : ''; } catch (Throwable $ignore) {}
+    dt_output($dt, 0, 0, [], 'Could not load accounts: ' . $e->getMessage() . ($dbName !== '' ? ' (database: ' . $dbName . ')' : ''));
 });
 $TYPES = ['Client', 'Vendor', 'Bank', 'Expense', 'Cash', 'Staff'];
 
